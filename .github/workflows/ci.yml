@@ -1,0 +1,42 @@
+name: Verify Story Graph & Build Itch.io Package
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify-and-pack:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Verify JS syntax (app.js & offline data bundles)
+        run: |
+          node --check app.js
+          node --check data/story-bundle.js
+          node --check data/i18n-en-bundle.js
+
+      - name: Run formal story graph BFS & EN localization verifier
+        run: python scripts/verify_story.py
+
+      - name: Run offline compliance audit & build itch.io zip
+        run: python scripts/pack_itch.py
+
+      - name: Upload built itch.io HTML5 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: zero-testimony-winter-express-itch
+          path: dist/zero-testimony-winter-express-itch.zip

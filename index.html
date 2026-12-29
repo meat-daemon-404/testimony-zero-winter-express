@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>零号证词：冬夜列车 · Testimony Zero</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Title Screen -->
+    <section id="title-screen" class="title-screen" aria-label="游戏标题画面">
+      <div class="title-backdrop" id="title-backdrop"></div>
+      <div class="snow-layer" aria-hidden="true"></div>
+      <div class="title-card">
+        <div class="wax-emblem" aria-hidden="true">
+          <svg viewBox="0 0 96 96" class="wax-svg">
+            <defs>
+              <radialGradient id="waxGrad" cx="38%" cy="32%" r="68%">
+                <stop offset="0%" stop-color="#c93d4a" />
+                <stop offset="65%" stop-color="#8f1e29" />
+                <stop offset="100%" stop-color="#580e16" />
+              </radialGradient>
+            </defs>
+            <path d="M48 6 C61 5 73 12 81 22 C90 34 91 51 84 65 C77 79 62 90 46 90 C30 90 16 81 10 66 C4 51 6 33 16 21 C25 10 36 7 48 6 Z" fill="url(#waxGrad)" stroke="#420a10" stroke-width="2" />
+            <circle cx="48" cy="48" r="31" fill="none" stroke="#e4a969" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="3 2" />
+            <path d="M31 46 C36 40 43 41 48 44 C53 41 60 40 65 46 C59 53 53 56 48 56 C43 56 37 53 31 46 Z" fill="#f3c5c9" fill-opacity="0.22" stroke="#f0c896" stroke-width="1.3" />
+            <path d="M33 46 C40 48 56 48 63 46" fill="none" stroke="#f0c896" stroke-width="1" stroke-opacity="0.7" />
+            <text x="48" y="72" text-anchor="middle" fill="#f0c896" font-size="11" letter-spacing="2" font-family="Georgia, serif">NO.0</text>
+          </svg>
+        </div>
+        <p class="title-kicker" id="title-kicker">1936 · TRANS-BIRCH EXPRESS · 100% OFFLINE MYSTERY VN</p>
+        <h1 class="title-main" id="title-main">零号证词：冬夜列车</h1>
+        <p class="title-sub" id="title-sub">Testimony Zero · Sealed With A Kiss</p>
+        <p class="title-blurb" id="title-blurb">
+          暴风雪截断霜河铁桥，0号特等包厢传出苦杏仁气味与反锁死局。<br />
+          在清晨六点宪兵登车之前，拆穿四轮矛盾证词，读懂唇印火漆下的最后约定。
+        </p>
+        <div class="title-actions">
+          <button id="btn-new-game" class="btn btn-primary">登车调查 · 开始新局</button>
+          <button id="btn-continue" class="btn btn-secondary" hidden>继续上次卷宗</button>
+          <button id="btn-title-load" class="btn btn-ghost">读取存档</button>
+          <button id="btn-title-endings" class="btn btn-ghost"><span id="title-endings-label">结局陈列</span> <span id="title-endings-count">0/4</span></button>
+          <button id="btn-title-audio" class="btn btn-ghost">音效：开启</button>
+          <button id="btn-title-lang" class="btn btn-lang" title="切换中英文 / Switch Language">中 / EN</button>
+        </div>
+        <div class="title-meta" id="title-meta">
+          <span>4位嫌疑与线人</span>
+          <span>·</span>
+          <span>12件可查证物</span>
+          <span>·</span>
+          <span>4轮法庭质询</span>
+          <span>·</span>
+          <span>4重分支结局</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Active Game Workspace -->
+    <main id="game-screen" class="game-screen" hidden>
+      <!-- Top HUD -->
+      <header class="hud-bar">
+        <div class="hud-left">
+          <span id="hud-act" class="hud-act">序幕</span>
+          <span class="hud-sep">·</span>
+          <span id="hud-scene" class="hud-scene">霜河铁桥</span>
+        </div>
+
+        <div id="hud-credibility" class="hud-credibility" title="推理信誉值：质询出示错误证物将扣除 1 点">
+          <span class="cred-label" id="cred-label">信誉</span>
+          <div id="cred-pips" class="cred-pips"></div>
+        </div>
+
+        <div class="hud-actions">
+          <button id="btn-evidence" class="hud-btn" title="证物笔记 (快捷键 E)">
+            <span id="hud-evidence-label">证物</span>
+            <span id="evidence-count" class="hud-badge">0/12</span>
+          </button>
+          <button id="btn-log" class="hud-btn" title="卷宗回看 (快捷键 L)">回看</button>
+          <button id="btn-save" class="hud-btn" title="存档与读档">存档</button>
+          <button id="btn-endings" class="hud-btn" title="结局陈列室">结局</button>
+          <button id="btn-audio" class="hud-btn" title="切换环境音与交互音效">音效开</button>
+          <button id="btn-lang" class="hud-btn hud-btn-lang" title="切换中英文 / Switch Language">中 / EN</button>
+          <button id="btn-home" class="hud-btn hud-btn-muted" title="返回标题">标题</button>
+        </div>
+      </header>
+
+      <!-- Visual Stage -->
+      <section class="stage" id="stage">
+        <div id="scene-backdrop" class="scene-backdrop"></div>
+        <div id="stage-snow" class="snow-layer stage-snow" aria-hidden="true"></div>
+        <div class="lamp-flicker" aria-hidden="true"></div>
+        <div class="stage-vignette" aria-hidden="true"></div>
+
+        <!-- Character Portrait Container -->
+        <div id="portrait-slot" class="portrait-slot" aria-live="polite"></div>
+
+        <!-- Dramatic Flash Banner (Objection / Clue Acquired) -->
+        <div id="dramatic-banner" class="dramatic-banner" hidden></div>
+        <div id="clue-toast" class="clue-toast" hidden>
+          <span class="clue-toast-tag" id="clue-toast-tag">新证物收录</span>
+          <strong id="clue-toast-name"></strong>
+        </div>
+
+        <!-- Testimony Header Bar (Only during Cross-Examination) -->
+        <div id="testimony-bar" class="testimony-bar" hidden>
+          <div class="testimony-meta">
+            <span class="testimony-pill" id="testimony-pill">霜河对质 · 证词质询</span>
+            <strong id="testimony-title"></strong>
+            <span id="testimony-subtitle" class="testimony-subtitle"></span>
+          </div>
+          <div class="testimony-pager">
+            <button id="btn-stmt-prev" class="pager-btn" title="上一句 (←)">◀</button>
+            <div id="stmt-dots" class="stmt-dots"></div>
+            <span id="stmt-index" class="stmt-index">1 / 4</span>
+            <button id="btn-stmt-next" class="pager-btn" title="下一句 (→)">▶</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Narrative & Interaction Dock -->
+      <section class="dialogue-dock" id="dialogue-dock">
+        <div class="speaker-row">
+          <div id="speaker-plate" class="speaker-plate">
+            <span id="speaker-name" class="speaker-name">旁白</span>
+            <span id="speaker-role" class="speaker-role"></span>
+          </div>
+          <div id="press-feedback-badge" class="press-badge" hidden>追问记录</div>
+        </div>
+
+        <div id="dialogue-box" class="dialogue-box" tabindex="0" role="button" aria-label="点击继续对话">
+          <p id="dialogue-text" class="dialogue-text"></p>
+          <span id="advance-caret" class="advance-caret" hidden>▾ 点击或按空格继续</span>
+        </div>
+
+        <!-- Choices Container -->
+        <div id="choice-list" class="choice-list" hidden></div>
+
+        <!-- Cross-Examination Action Bar -->
+        <div id="testimony-actions" class="testimony-actions" hidden>
+          <span class="testimony-shortcuts" id="testimony-shortcuts">快捷键：<kbd>←</kbd>/<kbd>→</kbd> 切换证词 · <kbd>P</kbd> 追问 · <kbd>E</kbd> 证物</span>
+          <div class="testimony-btn-group">
+            <button id="btn-press" class="btn btn-secondary"><span id="btn-press-label">追问此句细节</span> <kbd class="btn-kbd">P</kbd></button>
+            <button id="btn-present-open" class="btn btn-crimson">出示证物 · 指证矛盾</button>
+          </div>
+        </div>
+
+        <!-- Ending Summary Footer -->
+        <div id="ending-panel" class="ending-panel" hidden>
+          <div class="ending-header">
+            <span id="ending-code" class="ending-code">END I</span>
+            <div>
+              <h2 id="ending-title" class="ending-title"></h2>
+              <p id="ending-subtitle" class="ending-subtitle"></p>
+            </div>
+          </div>
+          <p id="ending-epilogue" class="ending-epilogue"></p>
+          <div class="ending-actions">
+            <button id="btn-ending-replay" class="btn btn-primary">重新登车推理</button>
+            <button id="btn-ending-gallery" class="btn btn-secondary">查看结局陈列</button>
+            <button id="btn-ending-load" class="btn btn-ghost">读取节点存档</button>
+          </div>
+        </div>
+
+        <div class="dock-footer" id="dock-footer" aria-label="快捷键提示">
+          <span><kbd>Space</kbd> / <kbd>Enter</kbd> 推进</span>
+          <span><kbd>1</kbd>–<kbd>9</kbd> 快捷选择</span>
+          <span><kbd>E</kbd> 证物笔记</span>
+          <span><kbd>L</kbd> 卷宗回看</span>
+          <span><kbd>S</kbd> 存档</span>
+          <span><kbd>Esc</kbd> 关闭弹窗</span>
+        </div>
+      </section>
+    </main>
+
+    <!-- Evidence Notebook Drawer -->
+    <aside id="evidence-drawer" class="drawer" hidden aria-label="证物笔记">
+      <div class="drawer-backdrop" data-close="evidence"></div>
+      <div class="drawer-panel">
+        <header class="drawer-header">
+          <div>
+            <p class="drawer-kicker" id="evidence-drawer-kicker">INVESTIGATION NOTEBOOK</p>
+            <h2 id="evidence-drawer-title">证物笔记</h2>
+          </div>
+          <button class="icon-close" data-close="evidence" aria-label="关闭">✕</button>
+        </header>
+        <div id="present-mode-banner" class="present-mode-banner" hidden>
+          <span id="present-target-label">正在质询证词：</span>
+          <strong id="present-target-quote"></strong>
+        </div>
+        <div class="evidence-layout">
+          <div id="evidence-list" class="evidence-list"></div>
+          <div id="evidence-detail" class="evidence-detail">
+            <p class="muted-placeholder">选择左侧任意证物查看法医与勘验细节。</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- History Log Modal -->
+    <div id="log-modal" class="modal" hidden aria-label="卷宗回看">
+      <div class="modal-backdrop" data-close="log"></div>
+      <div class="modal-panel">
+        <header class="drawer-header">
+          <div>
+            <p class="drawer-kicker">TRANSCRIPT ARCHIVE</p>
+            <h2 id="log-modal-title">卷宗回看</h2>
+          </div>
+          <button class="icon-close" data-close="log" aria-label="关闭">✕</button>
+        </header>
+        <div id="log-entries" class="log-entries"></div>
+      </div>
+    </div>
+
+    <!-- Save / Load Modal -->
+    <div id="save-modal" class="modal" hidden aria-label="存档管理">
+      <div class="modal-backdrop" data-close="save"></div>
+      <div class="modal-panel">
+        <header class="drawer-header">
+          <div>
+            <p class="drawer-kicker">LOCAL ARCHIVE · ZERO CLOUD</p>
+            <h2 id="save-modal-title">存档与读档</h2>
+          </div>
+          <button class="icon-close" data-close="save" aria-label="关闭">✕</button>
+        </header>
+        <div id="save-slots" class="save-slots"></div>
+      </div>
+    </div>
+
+    <!-- Endings Gallery Modal -->
+    <div id="endings-modal" class="modal" hidden aria-label="结局陈列室">
+      <div class="modal-backdrop" data-close="endings"></div>
+      <div class="modal-panel">
+        <header class="drawer-header">
+          <div>
+            <p class="drawer-kicker">CASE OUTCOMES</p>
+            <h2 id="endings-modal-title">结局陈列室</h2>
+          </div>
+          <button class="icon-close" data-close="endings" aria-label="关闭">✕</button>
+        </header>
+        <div id="endings-grid" class="endings-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Offline fallback bundles (works via file:// AND HTTP/itch.io) -->
+  <script src="data/story-bundle.js"></script>
+  <script src="data/i18n-en-bundle.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
