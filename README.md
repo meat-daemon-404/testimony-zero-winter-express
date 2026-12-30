@@ -1,6 +1,7 @@
 # 零号证词：冬夜列车 · Testimony Zero: The Winter Express
 
 [![Play on itch.io](https://img.shields.io/badge/Play%20Now-itch.io-fa5c5c?style=for-the-badge)](https://meat-daemon-404.itch.io/testimony-zero-winter-express)
+[![CI](https://img.shields.io/github/actions/workflow/status/meat-daemon-404/testimony-zero-winter-express/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/meat-daemon-404/testimony-zero-winter-express/actions/workflows/ci.yml)
 [![Offline](https://img.shields.io/badge/Runtime-100%25%20Offline%20%7C%20Zero%20API-d99b43?style=for-the-badge)](#architecture-burn-tokens-at-build-time)
 [![License: MIT](https://img.shields.io/badge/License-MIT-6aa38d?style=for-the-badge)](LICENSE)
 
@@ -25,7 +26,7 @@ On the twenty-third night of the twelfth lunar month, 1936, a howling blizzard h
 
 - **Instant `中 / EN` Bilingual Switch**: Switch seamlessly between literary Chinese (`ZH`, default) and full noir English (`EN`) from the title screen or top HUD at any moment without losing progress (or launch directly with `?lang=en`).
 - **78 Pre-Baked Branching Nodes & 4 Endings**: Prologue + 3 Acts + 4-round Cross-Examination climax leading to *Daybreak Over Frost River* (`END I`), *Sealed With A Kiss* (`END S` Hidden Ending), *The Silent Witness* (`END II`), and *Train of Eternal Frost* (`END III`).
-- **Formally Verified Story Graph (`scripts/verify_story.py`)**: Exhaustive state-space BFS across **9,893 exact `(node, evidence, flags)` states** proves **0 broken links**, **78/78 reachable nodes**, **12/12 obtainable clues**, **4/4 solvable contradictions**, **4/4 reachable endings**, and **100% EN localization coverage**.
+- **Formally Verified Story Graph (`scripts/verify_story.py`)**: Exhaustive state-space BFS across **9,893 exact `(node, evidence, flags)` states** proves **0 broken links**, **78/78 reachable nodes**, **12/12 obtainable clues**, **4/4 solvable contradictions**, **4/4 reachable endings**, **100% EN/ZH UI key & placeholder parity**, **0 stray CJK/mojibake**, and **exact JSON/bundle sync**.
 - **Bespoke 100% Offline Art & WebAudio Craft**: Zero external CDNs, zero external fonts, zero runtime LLM/API calls. Includes 8 handcrafted inline SVG carriage scenes, 4 characters × 4 expressions (16 SVG portraits with kerosene rim-lighting), 12 custom SVG evidence icons, and a procedural WebAudio winter-wind/rail/SFX synthesizer.
 - **Full Visual Novel Ergonomics**: Press + Present contradiction tribunal, 5-pip Credibility meter, Evidence Notebook drawer, Case Transcript backlog, `localStorage` auto-save + 3 manual slots, Endings Gallery, keyboard shortcuts (`Space`/`Enter`, `1`–`9`, `←`/`→`, `P`, `E`, `L`, `S`, `Esc`), and `prefers-reduced-motion` support.
 

@@ -15,11 +15,115 @@ Proves:
 from collections import deque
 import json
 from pathlib import Path
+import re
 import sys
 
 ROOT = Path(__file__).resolve().parent.parent
 STORY_PATH = ROOT / "data" / "story.json"
+STORY_BUNDLE_PATH = ROOT / "data" / "story-bundle.js"
 I18N_EN_PATH = ROOT / "data" / "i18n_en.json"
+I18N_EN_BUNDLE_PATH = ROOT / "data" / "i18n-en-bundle.js"
+APP_JS_PATH = ROOT / "app.js"
+
+CJK_RE = re.compile(r"[\u4e00-\u9fff]")
+PLACEHOLDER_RE = re.compile(r"\{(\w+)\}")
+ALLOWED_EN_CJK_PATHS = {"ui.pageTitle", "ui.langToggleLabel"}
+
+
+def _check_text_hygiene(obj, label, path=""):
+    errors = []
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            errors.extend(_check_text_hygiene(v, label, f"{path}.{k}" if path else k))
+    elif isinstance(obj, list):
+        for i, v in enumerate(obj):
+            errors.extend(_check_text_hygiene(v, label, f"{path}[{i}]"))
+    elif isinstance(obj, str):
+        if "\ufffd" in obj:
+            errors.append(f"{label} mojibake U+FFFD at {path}")
+        if "  " in obj:
+            errors.append(f"{label} double space at {path}")
+        if obj.count("\u201c") != obj.count("\u201d"):
+            errors.append(f"{label} unbalanced curly quotes at {path}")
+        if obj.count("\u300c") != obj.count("\u300d"):
+            errors.append(f"{label} unbalanced corner quotes at {path}")
+        if obj.count("\u300e") != obj.count("\u300f"):
+            errors.append(f"{label} unbalanced double corner quotes at {path}")
+        if obj.count("\uff08") != obj.count("\uff09"):
+            errors.append(f"{label} unbalanced CN parentheses at {path}")
+        if obj.count("(") != obj.count(")"):
+            errors.append(f"{label} unbalanced ASCII parentheses at {path}")
+        if obj.count("\u300a") != obj.count("\u300b"):
+            errors.append(f"{label} unbalanced book-title marks at {path}")
+    return errors
+
+
+def _scan_stray_cjk(obj, path=""):
+    errors = []
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            errors.extend(_scan_stray_cjk(v, f"{path}.{k}" if path else k))
+    elif isinstance(obj, list):
+        for i, v in enumerate(obj):
+            errors.extend(_scan_stray_cjk(v, f"{path}[{i}]"))
+    elif isinstance(obj, str):
+        if path not in ALLOWED_EN_CJK_PATHS and CJK_RE.search(obj):
+            errors.append(f"Stray CJK character in EN pack at {path}: {obj[:60]}")
+    return errors
+
+
+def verify_bundles_and_ui(story, en_pack):
+    errors = []
+    # 1. Exact offline bundle parity
+    if not STORY_BUNDLE_PATH.exists():
+        errors.append(f"Missing offline bundle: {STORY_BUNDLE_PATH}")
+    else:
+        sb_text = STORY_BUNDLE_PATH.read_text(encoding="utf-8")
+        m = re.search(r"window\.__STORY_DATA__\s*=\s*(\{.*\});\s*$", sb_text, re.S)
+        if not m or json.loads(m.group(1)) != story:
+            errors.append("data/story-bundle.js is out of sync with data/story.json")
+
+    if not I18N_EN_BUNDLE_PATH.exists():
+        errors.append(f"Missing offline bundle: {I18N_EN_BUNDLE_PATH}")
+    else:
+        eb_text = I18N_EN_BUNDLE_PATH.read_text(encoding="utf-8")
+        m2 = re.search(r"window\.__I18N_EN__\s*=\s*(\{.*\});\s*$", eb_text, re.S)
+        if not m2 or json.loads(m2.group(1)) != en_pack:
+            errors.append("data/i18n-en-bundle.js is out of sync with data/i18n_en.json")
+
+    # 2. ZH_UI (in app.js) vs EN.ui key & placeholder parity
+    if APP_JS_PATH.exists():
+        app_js = APP_JS_PATH.read_text(encoding="utf-8")
+        m_zh = re.search(r"const ZH_UI\s*=\s*(\{.*?\n  \});", app_js, re.S)
+        if not m_zh:
+            errors.append("Could not locate ZH_UI block in app.js")
+        else:
+            zh_block = m_zh.group(1)
+            zh_keys = set(re.findall(r"^\s{4}(\w+)\s*:", zh_block, re.M))
+            en_ui = en_pack.get("ui", {})
+            en_keys = set(en_ui.keys())
+            missing_in_en = sorted(zh_keys - en_keys)
+            extra_in_en = sorted(en_keys - zh_keys)
+            if missing_in_en:
+                errors.append(f"ZH_UI keys missing in i18n_en.ui: {missing_in_en}")
+            if extra_in_en:
+                errors.append(f"Extra keys in i18n_en.ui not in ZH_UI: {extra_in_en}")
+            for k in sorted(zh_keys & en_keys):
+                val_en = en_ui[k]
+                if isinstance(val_en, str):
+                    km = re.search(
+                        rf"^\s{{4}}{re.escape(k)}\s*:\s*(.*?)(?:,\s*$|\n\s{{4}}\w+\s*:)",
+                        zh_block,
+                        re.M | re.S,
+                    )
+                    if km:
+                        zh_phs = set(PLACEHOLDER_RE.findall(km.group(1)))
+                        en_phs = set(PLACEHOLDER_RE.findall(val_en))
+                        if zh_phs != en_phs:
+                            errors.append(
+                                f"Placeholder mismatch on ui.{k}: zh={sorted(zh_phs)} vs en={sorted(en_phs)}"
+                            )
+    return errors
 
 
 def verify_i18n_en(story):
@@ -27,23 +131,30 @@ def verify_i18n_en(story):
     if not I18N_EN_PATH.exists():
         return [f"Missing English localization file: {I18N_EN_PATH}"]
     pack = json.loads(I18N_EN_PATH.read_text(encoding="utf-8"))
-    for section in ("characters", "scenes", "evidence", "endings", "nodes"):
+    for section in ("ui", "characters", "scenes", "evidence", "endings", "nodes"):
         if section not in pack:
             errors.append(f"i18n_en.json missing top-level section '{section}'")
     if errors:
         return errors
-    for cid in story["characters"]:
-        if cid not in pack["characters"]:
+    for cid, ch in story["characters"].items():
+        if cid not in pack["characters"] or not pack["characters"][cid].get("name"):
             errors.append(f"i18n_en missing character '{cid}'")
+        elif ch.get("role") and not pack["characters"][cid].get("role"):
+            errors.append(f"i18n_en missing role on character '{cid}'")
     for sid in story["scenes"]:
-        if sid not in pack["scenes"]:
-            errors.append(f"i18n_en missing scene '{sid}'")
+        sc = pack["scenes"].get(sid, {})
+        if not sc.get("name") or not sc.get("actLabel"):
+            errors.append(f"i18n_en missing scene '{sid}' fields")
     for eid in story["evidence"]:
-        if eid not in pack["evidence"]:
-            errors.append(f"i18n_en missing evidence '{eid}'")
+        ev = pack["evidence"].get(eid, {})
+        for f in ("name", "short", "category", "location", "summary", "detail"):
+            if not ev.get(f):
+                errors.append(f"i18n_en missing evidence '{eid}.{f}'")
     for end_id in story["endings"]:
-        if end_id not in pack["endings"]:
-            errors.append(f"i18n_en missing ending '{end_id}'")
+        ed = pack["endings"].get(end_id, {})
+        for f in ("code", "title", "subtitle"):
+            if not ed.get(f):
+                errors.append(f"i18n_en missing ending '{end_id}.{f}'")
     for nid, node in story["nodes"].items():
         en_node = pack["nodes"].get(nid)
         if not en_node:
@@ -56,15 +167,36 @@ def verify_i18n_en(story):
             en_choices = en_node.get("choices", [])
             if len(en_choices) != len(node["choices"]):
                 errors.append(f"i18n_en choice count mismatch on '{nid}'")
+            else:
+                for i, ch in enumerate(node["choices"]):
+                    ench = en_choices[i]
+                    if not ench.get("text"):
+                        errors.append(f"i18n_en missing text on '{nid}.choices[{i}]'")
+                    if ch.get("tag") and not ench.get("tag"):
+                        errors.append(f"i18n_en missing tag on '{nid}.choices[{i}]'")
+                    if ch.get("lockReason") and not ench.get("lockReason"):
+                        errors.append(f"i18n_en missing lockReason on '{nid}.choices[{i}]'")
         elif ntype == "testimony":
             en_stmts = en_node.get("statements", [])
             if len(en_stmts) != len(node["statements"]):
                 errors.append(f"i18n_en statement count mismatch on '{nid}'")
-            if not en_node.get("title") or not en_node.get("wrongRebuttal"):
+            else:
+                for i, st in enumerate(node["statements"]):
+                    enst = en_stmts[i]
+                    if not enst.get("text") or not enst.get("press"):
+                        errors.append(f"i18n_en missing text/press on '{nid}.statements[{i}]'")
+                    if st.get("contradiction", {}).get("hint") and not enst.get("hint"):
+                        errors.append(f"i18n_en missing hint on '{nid}.statements[{i}]'")
+            if not en_node.get("title") or not en_node.get("subtitle") or not en_node.get("wrongRebuttal"):
                 errors.append(f"i18n_en missing testimony header/rebuttal on '{nid}'")
         elif ntype == "ending":
             if node.get("epilogue") and not en_node.get("epilogue"):
                 errors.append(f"i18n_en missing epilogue on '{nid}'")
+
+    errors.extend(_scan_stray_cjk(pack))
+    errors.extend(_check_text_hygiene(story, "ZH"))
+    errors.extend(_check_text_hygiene(pack, "EN"))
+    errors.extend(verify_bundles_and_ui(story, pack))
     return errors
 
 

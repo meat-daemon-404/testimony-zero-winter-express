@@ -34,10 +34,26 @@
     credLabel: "信誉",
     credTitle: "推理信誉值：质询出示错误证物将扣除 1 点",
     hudEvidence: "证物",
+    hudEvidenceTitle: "证物笔记 (快捷键 E)",
     hudLog: "回看",
+    hudLogTitle: "卷宗回看 (快捷键 L)",
     hudSave: "存档",
+    hudSaveTitle: "存档与读档 (快捷键 S)",
     hudEndings: "结局",
+    hudEndingsTitle: "结局陈列室",
+    hudAudioTitle: "切换环境音与交互音效",
     hudHome: "标题",
+    hudHomeTitle: "返回标题",
+    stmtPrevTitle: "上一句 (←)",
+    stmtNextTitle: "下一句 (→)",
+    titleScreenAria: "游戏标题画面",
+    dialogueBoxAria: "点击继续对话",
+    dockFooterAria: "快捷键提示",
+    evidenceDrawerAria: "证物笔记",
+    logModalAria: "卷宗回看",
+    saveModalAria: "存档管理",
+    endingsModalAria: "结局陈列室",
+    closeAria: "关闭",
     clueToastTag: "新证物收录",
     testimonyPill: "霜河对质 · 证词质询",
     btnPress: "追问此句细节",
@@ -1176,12 +1192,32 @@
     dom.credLabel.textContent = uiText("credLabel");
     dom.hudCredibility.title = uiText("credTitle");
     dom.hudEvidenceLabel.textContent = uiText("hudEvidence");
+    dom.btnEvidence.title = uiText("hudEvidenceTitle");
     dom.btnLog.textContent = uiText("hudLog");
+    dom.btnLog.title = uiText("hudLogTitle");
     dom.btnSave.textContent = uiText("hudSave");
+    dom.btnSave.title = uiText("hudSaveTitle");
     dom.btnEndings.textContent = uiText("hudEndings");
+    dom.btnEndings.title = uiText("hudEndingsTitle");
+    dom.btnAudio.title = uiText("hudAudioTitle");
     dom.btnLang.textContent = uiText("langToggleLabel");
     dom.btnLang.title = uiText("langToggleTitle");
     dom.btnHome.textContent = uiText("hudHome");
+    dom.btnHome.title = uiText("hudHomeTitle");
+
+    dom.btnStmtPrev.title = uiText("stmtPrevTitle");
+    dom.btnStmtNext.title = uiText("stmtNextTitle");
+
+    dom.titleScreen.setAttribute("aria-label", uiText("titleScreenAria"));
+    dom.dialogueBox.setAttribute("aria-label", uiText("dialogueBoxAria"));
+    dom.dockFooter.setAttribute("aria-label", uiText("dockFooterAria"));
+    dom.evidenceDrawer.setAttribute("aria-label", uiText("evidenceDrawerAria"));
+    dom.logModal.setAttribute("aria-label", uiText("logModalAria"));
+    dom.saveModal.setAttribute("aria-label", uiText("saveModalAria"));
+    dom.endingsModal.setAttribute("aria-label", uiText("endingsModalAria"));
+    document.querySelectorAll(".icon-close").forEach((btn) => {
+      btn.setAttribute("aria-label", uiText("closeAria"));
+    });
 
     dom.clueToastTag.textContent = uiText("clueToastTag");
     dom.testimonyPill.textContent = uiText("testimonyPill");
@@ -2133,6 +2169,6 @@
 
   init().catch((err) => {
     console.error(err);
-    document.body.innerHTML = `<div style="padding:32px;color:#f5cf93;font-family:sans-serif">加载故事数据失败：${err.message}</div>`;
+    document.body.innerHTML = `<div style="padding:32px;color:#f5cf93;font-family:sans-serif">Failed to load story data / 加载故事数据失败：${err.message}</div>`;
   });
 })();
