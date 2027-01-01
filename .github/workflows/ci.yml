@@ -29,8 +29,10 @@ jobs:
           node --check data/story-bundle.js
           node --check data/i18n-en-bundle.js
 
-      - name: Run formal story graph BFS & EN localization verifier
-        run: python scripts/verify_story.py
+      - name: Rebuild interactive BFS graph and run formal verifier
+        run: |
+          python scripts/build_graph.py
+          python scripts/verify_story.py
 
       - name: Run offline compliance audit & build itch.io zip
         run: python scripts/pack_itch.py

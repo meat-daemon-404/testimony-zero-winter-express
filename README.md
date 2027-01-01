@@ -1,13 +1,16 @@
 # 零号证词：冬夜列车 · Testimony Zero: The Winter Express
 
+[![Play Live on GitHub Pages](https://img.shields.io/badge/Play%20Live-GitHub%20Pages-d99b43?style=for-the-badge)](https://meat-daemon-404.github.io/testimony-zero-winter-express/)
+[![Interactive BFS Graph](https://img.shields.io/badge/Explore-78--Node%20BFS%20Graph-6aa38d?style=for-the-badge)](https://meat-daemon-404.github.io/testimony-zero-winter-express/graph.html)
 [![Play on itch.io](https://img.shields.io/badge/Play%20Now-itch.io-fa5c5c?style=for-the-badge)](https://meat-daemon-404.itch.io/testimony-zero-winter-express)
 [![CI](https://img.shields.io/github/actions/workflow/status/meat-daemon-404/testimony-zero-winter-express/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/meat-daemon-404/testimony-zero-winter-express/actions/workflows/ci.yml)
-[![Offline](https://img.shields.io/badge/Runtime-100%25%20Offline%20%7C%20Zero%20API-d99b43?style=for-the-badge)](#architecture-burn-tokens-at-build-time)
-[![License: MIT](https://img.shields.io/badge/License-MIT-6aa38d?style=for-the-badge)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-7393b0?style=for-the-badge)](LICENSE)
 
 ![Testimony Zero Banner](store_art/banner_1200x400.png)
 
-> **Live Playable Release**: **https://meat-daemon-404.itch.io/testimony-zero-winter-express**  
+> **Play Instant Online (GitHub Pages)**: **https://meat-daemon-404.github.io/testimony-zero-winter-express/**  
+> **Interactive 78-Node Story & BFS Proof Graph**: **https://meat-daemon-404.github.io/testimony-zero-winter-express/graph.html**  
+> **itch.io Jam Release**: **https://meat-daemon-404.itch.io/testimony-zero-winter-express**  
 > Built for **itch.io AI Game Jam 2027 (Jan 1–8)** & **Sealed With A Kiss Jam** — featuring an instant in-game **`中 / EN`** toggle so both Chinese and international players can experience the complete mystery start-to-finish.
 
 ---
@@ -39,6 +42,7 @@ Instead of shipping brittle runtime LLM prompts that fail offline or burn per-pl
 ```text
 scripts/generate_story.py     -> data/story.json + data/story-bundle.js
 scripts/generate_i18n_en.py   -> data/i18n_en.json + data/i18n-en-bundle.js
+scripts/build_graph.py        -> graph.html (zero-CDN interactive 78-node SVG & BFS proof visualizer)
 scripts/verify_story.py       -> Exhaustive 9,893-state BFS proof + 100% EN coverage gate
 scripts/render_store_art.py   -> store_art/cover_630x500.png + store_art/banner_1200x400.png
 scripts/pack_itch.py          -> Offline link audit + flat-root dist/zero-testimony-winter-express-itch.zip
@@ -49,13 +53,15 @@ scripts/pack_itch.py          -> Offline link audit + flat-root dist/zero-testim
 ## Local Play & Verification / 本地运行与验证
 
 ### Play Immediately (Zero Server Required)
-- Open `index.html` directly in any modern browser (works via `file://` thanks to pre-baked JS bundles), **or** play online at **https://meat-daemon-404.itch.io/testimony-zero-winter-express**.
+- Play directly in your browser at **https://meat-daemon-404.github.io/testimony-zero-winter-express/** (or explore the interactive 78-node BFS graph at **`/graph.html`**).
+- Or open `index.html` / `graph.html` directly from disk via `file://`, or play on **https://meat-daemon-404.itch.io/testimony-zero-winter-express**.
 
 ### Verify & Build Package
 ```bash
-# 1. Rebuild story & EN localization bundles (optional)
+# 1. Rebuild story, EN localization, and interactive BFS graph (optional)
 python scripts/generate_story.py
 python scripts/generate_i18n_en.py
+python scripts/build_graph.py
 
 # 2. Run formal 9,893-state BFS verifier & 100% EN localization check
 python scripts/verify_story.py

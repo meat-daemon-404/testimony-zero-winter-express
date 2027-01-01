@@ -31,6 +31,7 @@ def build_en_pack():
         "btnContinue": "Resume Case File",
         "btnTitleLoad": "Load Save",
         "btnTitleEndings": "Endings",
+        "btnTitleGraph": "BFS Graph",
         "btnAudioTitleOn": "Audio: On",
         "btnAudioTitleOff": "Audio: Muted",
         "btnAudioHudOn": "SFX On",

@@ -26,6 +26,7 @@
     btnContinue: "继续上次卷宗",
     btnTitleLoad: "读取存档",
     btnTitleEndings: "结局陈列",
+    btnTitleGraph: "BFS 图谱",
     btnAudioTitleOn: "音效：开启",
     btnAudioTitleOff: "音效：静音",
     btnAudioHudOn: "音效开",
@@ -984,6 +985,7 @@
     btnContinue: document.getElementById("btn-continue"),
     btnTitleLoad: document.getElementById("btn-title-load"),
     btnTitleEndings: document.getElementById("btn-title-endings"),
+    btnTitleGraph: document.getElementById("btn-title-graph"),
     btnTitleAudio: document.getElementById("btn-title-audio"),
     btnTitleLang: document.getElementById("btn-title-lang"),
     titleEndingsCount: document.getElementById("title-endings-count"),
@@ -1183,6 +1185,7 @@
     dom.btnContinue.textContent = uiText("btnContinue");
     dom.btnTitleLoad.textContent = uiText("btnTitleLoad");
     dom.titleEndingsLabel.textContent = uiText("btnTitleEndings");
+    if (dom.btnTitleGraph) dom.btnTitleGraph.textContent = uiText("btnTitleGraph");
     dom.btnTitleLang.textContent = uiText("langToggleLabel");
     dom.btnTitleLang.title = uiText("langToggleTitle");
 

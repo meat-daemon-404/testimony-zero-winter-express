@@ -16,6 +16,7 @@ ZIP_NAME = "zero-testimony-winter-express-itch.zip"
 
 SHIP_FILES = [
     "index.html",
+    "graph.html",
     "style.css",
     "app.js",
     "data/story.json",
