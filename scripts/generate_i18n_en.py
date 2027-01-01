@@ -30,11 +30,12 @@ def build_en_pack():
         "btnNewGame": "Board & Investigate",
         "btnContinue": "Resume Case File",
         "btnTitleLoad": "Load Save",
-        "btnTitleEndings": "Endings",
+        "btnTitleEndings": "Gallery",
         "btnTitleGraph": "BFS Graph",
-        "btnAudioTitleOn": "Audio: On",
+        "btnTitleHelp": "Controls (H)",
+        "btnAudioTitleOn": "Audio: {vol}%",
         "btnAudioTitleOff": "Audio: Muted",
-        "btnAudioHudOn": "SFX On",
+        "btnAudioHudOn": "SFX {vol}%",
         "btnAudioHudOff": "Muted",
         "titleMeta": [
             "4 Suspects & Allies",
@@ -42,17 +43,24 @@ def build_en_pack():
             "4 Cross-Examinations",
             "4 Branching Endings",
         ],
+        "titleBadgesLabel": "Unlocked Endings",
+        "titleAchLabel": "Achievements",
         "credLabel": "Credibility",
         "credTitle": "Credibility: presenting wrong evidence during cross-examination deducts 1 pip",
         "hudEvidence": "Evidence",
         "hudEvidenceTitle": "Evidence Notebook (Hotkey E)",
+        "hudAutoOff": "Auto",
+        "hudAutoOn": "Auto ON",
+        "hudAutoTitle": "Toggle Auto-Read dialogue (Hotkey A)",
         "hudLog": "Log",
         "hudLogTitle": "Case Transcript (Hotkey L)",
         "hudSave": "Save",
         "hudSaveTitle": "Save & Load (Hotkey S)",
-        "hudEndings": "Endings",
-        "hudEndingsTitle": "Case Outcomes Gallery",
-        "hudAudioTitle": "Toggle ambient sound and SFX",
+        "hudEndings": "Gallery",
+        "hudEndingsTitle": "Endings & Achievements Gallery",
+        "hudHelp": "Help",
+        "hudHelpTitle": "Keyboard Shortcuts & Audio Controls (Hotkey H)",
+        "hudAudioTitle": "Toggle mute (Hotkey M) · Adjust volume in Help (H)",
         "hudHome": "Title",
         "hudHomeTitle": "Return to Title Screen",
         "stmtPrevTitle": "Previous Statement (←)",
@@ -63,9 +71,11 @@ def build_en_pack():
         "evidenceDrawerAria": "Evidence Notebook",
         "logModalAria": "Case Transcript",
         "saveModalAria": "Save & Load Case Files",
-        "endingsModalAria": "Case Outcomes Gallery",
+        "endingsModalAria": "Endings & Achievements Gallery",
+        "helpModalAria": "Keyboard Shortcuts and Audio Settings",
         "closeAria": "Close",
         "clueToastTag": "EVIDENCE LOGGED",
+        "achToastTag": "ACHIEVEMENT UNLOCKED",
         "testimonyPill": "FROST RIVER SALON · CROSS-EXAMINATION",
         "btnPress": "Press Statement",
         "btnPresentOpen": "Present Evidence",
@@ -73,14 +83,17 @@ def build_en_pack():
             'Keys: <kbd>←</kbd>/<kbd>→</kbd> Cycle · <kbd>P</kbd> Press · <kbd>E</kbd> Evidence'
         ),
         "dockFooterHtml": (
-            '<span><kbd>Space</kbd> / <kbd>Enter</kbd> Advance</span>'
+            '<span><kbd>Space</kbd> Advance</span>'
             '<span><kbd>1</kbd>–<kbd>9</kbd> Choice</span>'
+            '<span><kbd>A</kbd> Auto</span>'
             '<span><kbd>E</kbd> Evidence</span>'
             '<span><kbd>L</kbd> Log</span>'
             '<span><kbd>S</kbd> Save</span>'
-            '<span><kbd>Esc</kbd> Close</span>'
+            '<span><kbd>M</kbd> Mute</span>'
+            '<span><kbd>H</kbd> Help</span>'
         ),
         "advanceDialogue": "▾ Click or press Space to continue",
+        "advanceDialogueAuto": "▸ Auto-reading… (Press A to pause)",
         "advanceOverlay": "▾ Click to return to testimony",
         "pressOverlayBadge": "Press Note · Click to return",
         "rebuttalOverlayBadge": "Rebuttal · Credibility -1",
@@ -107,7 +120,9 @@ def build_en_pack():
         "btnSaveSlot": "Save",
         "btnLoadSlot": "Load",
         "btnDelSlot": "Clear",
-        "endingsTitle": "Case Outcomes Gallery",
+        "endingsTitle": "Endings & Achievements Gallery",
+        "endingsSecTitle": "Case Outcomes ({n}/4)",
+        "achievementsSecTitle": "Detective Achievements ({n}/6)",
         "endingUnlocked": "Unlocked",
         "endingLocked": "Locked",
         "endingLockedName": "???",
@@ -117,6 +132,55 @@ def build_en_pack():
         "btnEndingLoad": "Load Save",
         "testimonyHistoryTag": "{name} (Line {idx}/{total})",
         "pressHistorySpeaker": "Zhou Minglan (Press)",
+        "helpModalTitle": "Controls & Offline Audio Synth",
+        "helpShortcutsTitle": "Keyboard Shortcuts",
+        "helpAudioTitle": "100% Offline Procedural WebAudio",
+        "helpAudioNote": "Winter rail double-clack, blizzard wind, evidence stamp, and courtroom gavel — synthesized live with zero external audio files.",
+        "helpVolLabel": "Master Volume",
+        "helpMuteBtnOn": "Mute Audio (M)",
+        "helpMuteBtnOff": "Unmute Audio (M)",
+        "helpTestStamp": "Test Stamp",
+        "helpTestGavel": "Test Gavel",
+        "helpTestChime": "Test Clue Chime",
+        "helpShortcuts": [
+            ["Space / Enter", "Advance dialogue or skip typewriter"],
+            ["1 – 9", "Pick branching choice"],
+            ["← / →", "Cycle testimony statements"],
+            ["P", "Press current testimony statement"],
+            ["A", "Toggle Auto-Read dialogue mode"],
+            ["E", "Toggle Evidence Notebook"],
+            ["L", "Toggle Case Transcript backlog"],
+            ["S", "Toggle Save & Load archive"],
+            ["M", "Mute / unmute procedural WebAudio"],
+            ["H", "Toggle this Controls & Audio overlay"],
+            ["Esc", "Close any open drawer or modal"],
+        ],
+        "achievements": {
+            "first_contradiction": {
+                "title": "First Crack in the Alibi",
+                "desc": "Expose a contradiction during cross-examination.",
+            },
+            "forensic_sweep": {
+                "title": "Complete Forensic Sweep",
+                "desc": "Collect all 12/12 evidence items in a single run.",
+            },
+            "lamp_decoder": {
+                "title": "Flame & Lemon Ink",
+                "desc": "Heat-reveal Shen Yanbai's invisible postscript in the dining car.",
+            },
+            "flawless_tribunal": {
+                "title": "Flawless Prosecutor",
+                "desc": "Reach a True or Hidden Ending with 5/5 Credibility intact.",
+            },
+            "bilingual_sleuth": {
+                "title": "Bilingual Sleuth",
+                "desc": "Switch seamlessly between Chinese and English during your investigation.",
+            },
+            "master_archivist": {
+                "title": "Master Archivist",
+                "desc": "Unlock all 4/4 case endings in the collector gallery.",
+            },
+        },
         "endingHints": {
             "true_ending": "Gather the full evidence chain and indict Gu Changfeng for the railway gendarmes.",
             "hidden_ending": "Earn Lin Wanqing's trust and ferry ticket, heat-reveal the wax-sealed letter in the dining car, and gather all core evidence.",

@@ -230,7 +230,61 @@ button {
   flex-wrap: wrap;
   justify-content: center;
   gap: 10px;
-  margin-bottom: 18px;
+  margin-bottom: 14px;
+}
+
+.title-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-bottom: 14px;
+}
+
+.title-badges-label {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-right: 2px;
+}
+
+.ending-badge-pip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  border: 1px dashed rgba(236, 227, 210, 0.22);
+  background: rgba(255, 255, 255, 0.03);
+  color: rgba(152, 164, 179, 0.68);
+  transition: 0.16s ease;
+}
+
+.ending-badge-pip.unlocked {
+  border-style: solid;
+  border-color: rgba(217, 155, 67, 0.72);
+  background: rgba(217, 155, 67, 0.18);
+  color: var(--amber-soft);
+  box-shadow: 0 0 12px rgba(217, 155, 67, 0.22);
+}
+
+.ending-badge-pip.unlocked.hidden-tier {
+  border-color: rgba(212, 71, 85, 0.78);
+  background: rgba(166, 44, 56, 0.26);
+  color: #ffd0d5;
+  box-shadow: 0 0 14px rgba(199, 60, 74, 0.3);
+}
+
+.ach-badge-pill {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  border: 1px solid rgba(106, 163, 141, 0.45);
+  background: rgba(106, 163, 141, 0.14);
+  color: #bde6d6;
 }
 
 .title-meta {
@@ -441,6 +495,13 @@ button {
 
 .hud-btn-muted {
   color: var(--muted);
+}
+
+.hud-btn.active-auto {
+  color: #c7f2e3;
+  background: rgba(88, 166, 140, 0.22);
+  border-color: rgba(88, 166, 140, 0.72);
+  box-shadow: 0 0 12px rgba(88, 166, 140, 0.25);
 }
 
 .hud-btn-lang {
@@ -1084,6 +1145,159 @@ kbd {
   border: 1px solid var(--border-brass);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-deep);
+}
+
+.modal-panel-wide {
+  width: min(740px, 95vw);
+}
+
+.gallery-scroll,
+.help-body {
+  overflow-y: auto;
+  padding: 14px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.gallery-section-title {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--amber);
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.gallery-scroll .endings-grid {
+  padding: 0;
+  overflow: visible;
+}
+
+.achievements-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.ach-card {
+  padding: 11px 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.025);
+  opacity: 0.7;
+}
+
+.ach-card.unlocked {
+  opacity: 1;
+  border-color: rgba(106, 163, 141, 0.58);
+  background: linear-gradient(180deg, rgba(106, 163, 141, 0.14), rgba(18, 24, 34, 0.94));
+}
+
+.ach-card-status {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.ach-card.unlocked .ach-card-status {
+  color: #8fd4bb;
+}
+
+.ach-card h4 {
+  margin: 4px 0 3px;
+  font-family: var(--font-serif);
+  font-size: 14.5px;
+  color: var(--ivory);
+}
+
+.ach-card p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.audio-panel {
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  background: rgba(217, 155, 67, 0.07);
+  border: 1px solid var(--border-brass);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.audio-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.audio-panel-head strong {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  color: var(--amber-soft);
+}
+
+.audio-panel-note {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #cfc6b5;
+}
+
+.vol-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.vol-slider {
+  flex: 1;
+  accent-color: var(--amber);
+  cursor: pointer;
+}
+
+.vol-val {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--amber-soft);
+  min-width: 42px;
+  text-align: right;
+}
+
+.audio-test-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.help-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 8px;
+}
+
+.help-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 11px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-subtle);
+  font-size: 12.5px;
+  color: #dcd3c2;
+}
+
+.help-row kbd {
+  flex-shrink: 0;
+  font-weight: 700;
 }
 
 .drawer-header {

@@ -40,11 +40,13 @@
           <button id="btn-new-game" class="btn btn-primary">登车调查 · 开始新局</button>
           <button id="btn-continue" class="btn btn-secondary" hidden>继续上次卷宗</button>
           <button id="btn-title-load" class="btn btn-ghost">读取存档</button>
-          <button id="btn-title-endings" class="btn btn-ghost"><span id="title-endings-label">结局陈列</span> <span id="title-endings-count">0/4</span></button>
+          <button id="btn-title-endings" class="btn btn-ghost"><span id="title-endings-label">结局与成就</span> <span id="title-endings-count">0/4</span></button>
           <a id="btn-title-graph" href="./graph.html" class="btn btn-ghost" style="text-decoration:none">BFS 图谱</a>
-          <button id="btn-title-audio" class="btn btn-ghost">音效：开启</button>
+          <button id="btn-title-help" class="btn btn-ghost">快捷键 (H)</button>
+          <button id="btn-title-audio" class="btn btn-ghost">音效：70%</button>
           <button id="btn-title-lang" class="btn btn-lang" title="切换中英文 / Switch Language">中 / EN</button>
         </div>
+        <div id="title-ending-badges" class="title-badges" aria-label="已解锁结局徽章"></div>
         <div class="title-meta" id="title-meta">
           <span>4位嫌疑与线人</span>
           <span>·</span>
@@ -77,10 +79,12 @@
             <span id="hud-evidence-label">证物</span>
             <span id="evidence-count" class="hud-badge">0/12</span>
           </button>
+          <button id="btn-auto" class="hud-btn" title="切换自动播放 (快捷键 A)">自动</button>
           <button id="btn-log" class="hud-btn" title="卷宗回看 (快捷键 L)">回看</button>
-          <button id="btn-save" class="hud-btn" title="存档与读档">存档</button>
-          <button id="btn-endings" class="hud-btn" title="结局陈列室">结局</button>
-          <button id="btn-audio" class="hud-btn" title="切换环境音与交互音效">音效开</button>
+          <button id="btn-save" class="hud-btn" title="存档与读档 (快捷键 S)">存档</button>
+          <button id="btn-endings" class="hud-btn" title="结局与成就陈列室">陈列</button>
+          <button id="btn-audio" class="hud-btn" title="切换静音 (M) · 帮助中调音量">音效 70%</button>
+          <button id="btn-help" class="hud-btn" title="快捷键与离线音效控制 (快捷键 H)">帮助</button>
           <button id="btn-lang" class="hud-btn hud-btn-lang" title="切换中英文 / Switch Language">中 / EN</button>
           <button id="btn-home" class="hud-btn hud-btn-muted" title="返回标题">标题</button>
         </div>
@@ -228,18 +232,59 @@
       </div>
     </div>
 
-    <!-- Endings Gallery Modal -->
-    <div id="endings-modal" class="modal" hidden aria-label="结局陈列室">
+    <!-- Endings & Achievements Collector Gallery Modal -->
+    <div id="endings-modal" class="modal" hidden aria-label="结局与成就陈列室">
       <div class="modal-backdrop" data-close="endings"></div>
-      <div class="modal-panel">
+      <div class="modal-panel modal-panel-wide">
         <header class="drawer-header">
           <div>
-            <p class="drawer-kicker">CASE OUTCOMES</p>
-            <h2 id="endings-modal-title">结局陈列室</h2>
+            <p class="drawer-kicker">COLLECTOR GALLERY · LOCAL ARCHIVE</p>
+            <h2 id="endings-modal-title">结局与成就陈列室</h2>
           </div>
           <button class="icon-close" data-close="endings" aria-label="关闭">✕</button>
         </header>
-        <div id="endings-grid" class="endings-grid"></div>
+        <div class="gallery-scroll">
+          <div class="gallery-section-title" id="endings-sec-title">案卷结局 (0/4)</div>
+          <div id="endings-grid" class="endings-grid"></div>
+          <div class="gallery-section-title" id="achievements-sec-title">侦探成就 (0/6)</div>
+          <div id="achievements-grid" class="achievements-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Keyboard Shortcuts & Offline WebAudio Overlay (H) -->
+    <div id="help-modal" class="modal" hidden aria-label="快捷键与音效设置">
+      <div class="modal-backdrop" data-close="help"></div>
+      <div class="modal-panel modal-panel-wide">
+        <header class="drawer-header">
+          <div>
+            <p class="drawer-kicker">CONTROLS &amp; PROCEDURAL WEBAUDIO · ZERO CDN</p>
+            <h2 id="help-modal-title">快捷键与离线音效控制</h2>
+          </div>
+          <button class="icon-close" data-close="help" aria-label="关闭">✕</button>
+        </header>
+        <div class="help-body">
+          <div class="audio-panel">
+            <div class="audio-panel-head">
+              <strong id="help-audio-title">100% 离线程序合成 WebAudio</strong>
+              <button id="btn-help-mute" class="btn btn-secondary">静音 (M)</button>
+            </div>
+            <p id="help-audio-note" class="audio-panel-note">冬夜铁轨双响、暴风雪风噪、证物落印与法庭木槌均由浏览器实时合成，零外部音频外链。</p>
+            <div class="vol-row">
+              <label for="audio-volume-slider" id="help-vol-label">主音量</label>
+              <input id="audio-volume-slider" class="vol-slider" type="range" min="0" max="100" step="5" value="70" />
+              <span id="audio-volume-val" class="vol-val">70%</span>
+            </div>
+            <div class="audio-test-row">
+              <button id="btn-sfx-stamp" class="btn btn-ghost">试听：证物落印</button>
+              <button id="btn-sfx-gavel" class="btn btn-ghost">试听：法庭木槌</button>
+              <button id="btn-sfx-chime" class="btn btn-ghost">试听：线索提示音</button>
+            </div>
+          </div>
+
+          <div class="gallery-section-title" id="help-shortcuts-title">键盘快捷键</div>
+          <div id="help-shortcuts-grid" class="help-grid"></div>
+        </div>
       </div>
     </div>
   </div>

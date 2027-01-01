@@ -30,8 +30,8 @@ On the twenty-third night of the twelfth lunar month, 1936, a howling blizzard h
 - **Instant `中 / EN` Bilingual Switch**: Switch seamlessly between literary Chinese (`ZH`, default) and full noir English (`EN`) from the title screen or top HUD at any moment without losing progress (or launch directly with `?lang=en`).
 - **78 Pre-Baked Branching Nodes & 4 Endings**: Prologue + 3 Acts + 4-round Cross-Examination climax leading to *Daybreak Over Frost River* (`END I`), *Sealed With A Kiss* (`END S` Hidden Ending), *The Silent Witness* (`END II`), and *Train of Eternal Frost* (`END III`).
 - **Formally Verified Story Graph (`scripts/verify_story.py`)**: Exhaustive state-space BFS across **9,893 exact `(node, evidence, flags)` states** proves **0 broken links**, **78/78 reachable nodes**, **12/12 obtainable clues**, **4/4 solvable contradictions**, **4/4 reachable endings**, **100% EN/ZH UI key & placeholder parity**, **0 stray CJK/mojibake**, and **exact JSON/bundle sync**.
-- **Bespoke 100% Offline Art & WebAudio Craft**: Zero external CDNs, zero external fonts, zero runtime LLM/API calls. Includes 8 handcrafted inline SVG carriage scenes, 4 characters × 4 expressions (16 SVG portraits with kerosene rim-lighting), 12 custom SVG evidence icons, and a procedural WebAudio winter-wind/rail/SFX synthesizer.
-- **Full Visual Novel Ergonomics**: Press + Present contradiction tribunal, 5-pip Credibility meter, Evidence Notebook drawer, Case Transcript backlog, `localStorage` auto-save + 3 manual slots, Endings Gallery, keyboard shortcuts (`Space`/`Enter`, `1`–`9`, `←`/`→`, `P`, `E`, `L`, `S`, `Esc`), and `prefers-reduced-motion` support.
+- **Bespoke 100% Offline Art & Procedural WebAudio v1.2**: Zero external CDNs, zero external fonts, zero audio asset URLs, zero runtime LLM/API calls. Includes 8 handcrafted inline SVG carriage scenes, 4 characters × 4 expressions (16 SVG portraits with kerosene rim-lighting), 12 custom SVG evidence icons, and a real-time WebAudio synthesizer (winter rail double-clack, blizzard wind LFO, forensic evidence stamp, courtroom gavel & chime, with `localStorage`-persisted volume & mute).
+- **Collector Gallery & Visual Novel Ergonomics**: Press + Present contradiction tribunal, 5-pip Credibility meter, Evidence Notebook drawer, Case Transcript backlog, `localStorage` auto-save + 3 manual slots, **Endings (`4/4`) & Detective Achievements (`6/6`) Collector Gallery** with unlocked title-screen badges, **Auto-Read (`A`)**, **Keyboard Shortcuts & Audio Controls overlay (`H`)**, and `prefers-reduced-motion` support.
 
 ---
 
@@ -83,9 +83,12 @@ python scripts/pack_itch.py
 | Pick branching choice | Click choice card | `1` – `9` |
 | Cycle testimony statements | Click `◀` / `▶` or dots | `←` / `→` |
 | Press statement during tribunal | Click Press button | `P` |
+| Toggle Auto-Read dialogue mode | HUD Auto button | `A` |
 | Toggle Evidence Notebook | HUD Evidence button | `E` |
 | Toggle Case Transcript | HUD Log button | `L` |
 | Toggle Save / Load | HUD Save button | `S` |
+| Mute / unmute procedural WebAudio | HUD SFX button | `M` |
+| Open Controls & Audio Volume overlay | Title / HUD Help button | `H` |
 | Switch Language (`中 / EN`) | Header `中 / EN` button | — |
 | Close drawer / modal | Click backdrop or `✕` | `Esc` |
 

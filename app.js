@@ -11,9 +11,20 @@
     AUTO: "ztwe_autosave_v1",
     SLOT_PREFIX: "ztwe_slot_v1_",
     ENDINGS: "ztwe_endings_v1",
+    ACHIEVEMENTS: "ztwe_achievements_v1",
     AUDIO: "ztwe_audio_v1",
+    VOLUME: "ztwe_volume_v1",
     LANG: "ztwe_lang_v1",
   };
+
+  const ACHIEVEMENT_IDS = [
+    "first_contradiction",
+    "forensic_sweep",
+    "lamp_decoder",
+    "flawless_tribunal",
+    "bilingual_sleuth",
+    "master_archivist",
+  ];
 
   const ZH_UI = {
     pageTitle: "零号证词：冬夜列车 · Testimony Zero",
@@ -25,24 +36,32 @@
     btnNewGame: "登车调查 · 开始新局",
     btnContinue: "继续上次卷宗",
     btnTitleLoad: "读取存档",
-    btnTitleEndings: "结局陈列",
+    btnTitleEndings: "陈列室",
     btnTitleGraph: "BFS 图谱",
-    btnAudioTitleOn: "音效：开启",
+    btnTitleHelp: "快捷键 (H)",
+    btnAudioTitleOn: "音效：{vol}%",
     btnAudioTitleOff: "音效：静音",
-    btnAudioHudOn: "音效开",
+    btnAudioHudOn: "音效 {vol}%",
     btnAudioHudOff: "已静音",
     titleMeta: ["4位嫌疑与线人", "12件可查证物", "4轮法庭质询", "4重分支结局"],
+    titleBadgesLabel: "已解锁结局",
+    titleAchLabel: "侦探成就",
     credLabel: "信誉",
     credTitle: "推理信誉值：质询出示错误证物将扣除 1 点",
     hudEvidence: "证物",
     hudEvidenceTitle: "证物笔记 (快捷键 E)",
+    hudAutoOff: "自动",
+    hudAutoOn: "自动中",
+    hudAutoTitle: "切换自动播放对话 (快捷键 A)",
     hudLog: "回看",
     hudLogTitle: "卷宗回看 (快捷键 L)",
     hudSave: "存档",
     hudSaveTitle: "存档与读档 (快捷键 S)",
-    hudEndings: "结局",
-    hudEndingsTitle: "结局陈列室",
-    hudAudioTitle: "切换环境音与交互音效",
+    hudEndings: "陈列",
+    hudEndingsTitle: "结局与成就陈列室",
+    hudHelp: "帮助",
+    hudHelpTitle: "快捷键与离线音效控制 (快捷键 H)",
+    hudAudioTitle: "切换静音 (M) · 在帮助 (H) 中调节音量",
     hudHome: "标题",
     hudHomeTitle: "返回标题",
     stmtPrevTitle: "上一句 (←)",
@@ -53,17 +72,20 @@
     evidenceDrawerAria: "证物笔记",
     logModalAria: "卷宗回看",
     saveModalAria: "存档管理",
-    endingsModalAria: "结局陈列室",
+    endingsModalAria: "结局与成就陈列室",
+    helpModalAria: "快捷键与音效设置",
     closeAria: "关闭",
     clueToastTag: "新证物收录",
+    achToastTag: "解锁侦探成就",
     testimonyPill: "霜河对质 · 证词质询",
     btnPress: "追问此句细节",
     btnPresentOpen: "出示证物 · 指证矛盾",
     testimonyShortcutsHtml:
       "快捷键：<kbd>←</kbd>/<kbd>→</kbd> 切换证词 · <kbd>P</kbd> 追问 · <kbd>E</kbd> 证物",
     dockFooterHtml:
-      "<span><kbd>Space</kbd> / <kbd>Enter</kbd> 推进</span><span><kbd>1</kbd>–<kbd>9</kbd> 快捷选择</span><span><kbd>E</kbd> 证物笔记</span><span><kbd>L</kbd> 卷宗回看</span><span><kbd>S</kbd> 存档</span><span><kbd>Esc</kbd> 关闭弹窗</span>",
+      "<span><kbd>Space</kbd> 推进</span><span><kbd>1</kbd>–<kbd>9</kbd> 选择</span><span><kbd>A</kbd> 自动</span><span><kbd>E</kbd> 证物</span><span><kbd>L</kbd> 回看</span><span><kbd>S</kbd> 存档</span><span><kbd>M</kbd> 静音</span><span><kbd>H</kbd> 帮助</span>",
     advanceDialogue: "▾ 点击或按空格继续",
+    advanceDialogueAuto: "▸ 自动播放中…（按 A 暂停）",
     advanceOverlay: "▾ 点击返回证词",
     pressOverlayBadge: "追问结果 · 点击返回证词",
     rebuttalOverlayBadge: "指证反驳 · 信誉 -1",
@@ -90,7 +112,9 @@
     btnSaveSlot: "保存",
     btnLoadSlot: "读取",
     btnDelSlot: "清除",
-    endingsTitle: "结局陈列室",
+    endingsTitle: "结局与成就陈列室",
+    endingsSecTitle: "案卷结局 ({n}/4)",
+    achievementsSecTitle: "侦探成就 ({n}/6)",
     endingUnlocked: "已达成",
     endingLocked: "未解锁",
     endingLockedName: "？？？",
@@ -100,6 +124,55 @@
     btnEndingLoad: "读取节点存档",
     testimonyHistoryTag: "{name}（证词 {idx}/{total}）",
     pressHistorySpeaker: "周明澜（追问）",
+    helpModalTitle: "快捷键与离线音效控制",
+    helpShortcutsTitle: "键盘快捷键",
+    helpAudioTitle: "100% 离线程序合成 WebAudio",
+    helpAudioNote: "冬夜铁轨双响、暴风雪风噪、证物落印与法庭木槌均由浏览器实时合成，零外部音频外链。",
+    helpVolLabel: "主音量",
+    helpMuteBtnOn: "静音 (M)",
+    helpMuteBtnOff: "取消静音 (M)",
+    helpTestStamp: "试听：证物落印",
+    helpTestGavel: "试听：法庭木槌",
+    helpTestChime: "试听：线索提示音",
+    helpShortcuts: [
+      ["Space / Enter", "推进对话或跳过打字机动画"],
+      ["1 – 9", "快捷选择当前分支选项"],
+      ["← / →", "法庭质询时切换前后证词"],
+      ["P", "对当前质询证词发起「追问」"],
+      ["A", "开关自动播放对话模式"],
+      ["E", "打开或关闭证物笔记抽屉"],
+      ["L", "打开或关闭卷宗对话回看"],
+      ["S", "打开或关闭本地存档管理"],
+      ["M", "快速静音 / 恢复离线合成音效"],
+      ["H", "打开或关闭本快捷键与音效面板"],
+      ["Esc", "关闭当前打开的抽屉或弹窗"],
+    ],
+    achievements: {
+      first_contradiction: {
+        title: "第一道破绽",
+        desc: "在沙龙法庭质询中成功出示证物戳穿谎言。",
+      },
+      forensic_sweep: {
+        title: "全车厢勘验",
+        desc: "单局集齐全部 12/12 件核心物证。",
+      },
+      lamp_decoder: {
+        title: "灯火显影",
+        desc: "在餐车酒精灯上烤出火漆密信中的柠檬汁绝笔。",
+      },
+      flawless_tribunal: {
+        title: "无瑕检控官",
+        desc: "保持 5/5 满额信誉达成真结局或隐藏结局。",
+      },
+      bilingual_sleuth: {
+        title: "双语神探",
+        desc: "在调查过程中无缝体验中文与英文双语剧本。",
+      },
+      master_archivist: {
+        title: "零号全卷宗",
+        desc: "在陈列室集齐全部 4/4 重命运结局。",
+      },
+    },
     endingHints: {
       true_ending: "收集完整物证链并在最终质询中指认顾长风移交宪兵。",
       hidden_ending: "获得林晚晴信任与船票、在餐车用酒精灯微烤火漆信显影，并集齐全部铁证。",
@@ -111,11 +184,13 @@
   };
 
   // =========================================================================
-  // 1. Offline Procedural WebAudio Engine
+  // 1. Offline Procedural WebAudio Engine (v1.2: Volume + Rail Clack + Stamp)
   // =========================================================================
   class SoundEngine {
     constructor() {
       this.enabled = localStorage.getItem(STORAGE_KEYS.AUDIO) !== "off";
+      const savedVol = Number(localStorage.getItem(STORAGE_KEYS.VOLUME));
+      this.volume = Number.isFinite(savedVol) && savedVol >= 0 && savedVol <= 1 ? savedVol : 0.7;
       this.ctx = null;
       this.ambientRunning = false;
       this.ambientGain = null;
@@ -124,7 +199,7 @@
     }
 
     ensureContext() {
-      if (!this.enabled) return null;
+      if (!this.enabled || this.volume <= 0) return null;
       if (!this.ctx) {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return null;
@@ -136,12 +211,28 @@
       return this.ctx;
     }
 
+    setVolume(vol01) {
+      const clamped = Math.max(0, Math.min(1, Number(vol01) || 0));
+      this.volume = Math.round(clamped * 100) / 100;
+      try {
+        localStorage.setItem(STORAGE_KEYS.VOLUME, String(this.volume));
+      } catch (_) {}
+      if (this.ambientGain && this.ctx) {
+        this.ambientGain.gain.setTargetAtTime(0.055 * this.volume, this.ctx.currentTime, 0.05);
+      }
+      if (this.volume > 0 && this.enabled && !this.ambientRunning && !dom.gameScreen.hidden) {
+        this.startAmbient();
+      }
+      return this.volume;
+    }
+
     toggle() {
       this.enabled = !this.enabled;
       localStorage.setItem(STORAGE_KEYS.AUDIO, this.enabled ? "on" : "off");
       if (!this.enabled) {
         this.stopAmbient();
       } else {
+        if (this.volume === 0) this.setVolume(0.7);
         this.startAmbient();
         this.play("click");
       }
@@ -149,24 +240,24 @@
     }
 
     startAmbient() {
-      if (!this.enabled || this.ambientRunning) return;
+      if (!this.enabled || this.volume <= 0 || this.ambientRunning) return;
       const ctx = this.ensureContext();
       if (!ctx) return;
 
       this.ambientRunning = true;
       const master = ctx.createGain();
-      master.gain.value = 0.045;
+      master.gain.value = 0.055 * this.volume;
       master.connect(ctx.destination);
       this.ambientGain = master;
 
-      // Soft filtered winter wind noise
+      // Soft filtered winter blizzard wind with slow gust LFO
       const bufferSize = ctx.sampleRate * 2;
       const noiseBuf = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
       const out = noiseBuf.getChannelData(0);
       let last = 0;
       for (let i = 0; i < bufferSize; i++) {
         const white = Math.random() * 2 - 1;
-        out[i] = (last + 0.03 * white) / 1.03;
+        out[i] = (last + 0.028 * white) / 1.028;
         last = out[i];
       }
       const noise = ctx.createBufferSource();
@@ -175,11 +266,20 @@
 
       const filter = ctx.createBiquadFilter();
       filter.type = "bandpass";
-      filter.frequency.value = 340;
-      filter.Q.value = 1.6;
+      filter.frequency.value = 320;
+      filter.Q.value = 1.7;
+
+      const lfo = ctx.createOscillator();
+      const lfoGain = ctx.createGain();
+      lfo.frequency.value = 0.14;
+      lfoGain.gain.value = 90;
+      lfo.connect(lfoGain);
+      lfoGain.connect(filter.frequency);
+      lfo.start();
+      this.windLfo = lfo;
 
       const windGain = ctx.createGain();
-      windGain.gain.value = 0.55;
+      windGain.gain.value = 0.52;
 
       noise.connect(filter);
       filter.connect(windGain);
@@ -187,26 +287,46 @@
       noise.start();
       this.windSource = noise;
 
-      // Distant rhythmic winter rail pulse
+      // Authentic winter sleeper rail double-clack (ka-chunk ... ka-chunk)
       const railPulse = () => {
-        if (!this.enabled || !this.ctx || !this.ambientGain) return;
+        if (!this.enabled || !this.ctx || !this.ambientGain || this.volume <= 0) return;
         const now = this.ctx.currentTime;
-        [0, 0.19].forEach((offset, idx) => {
+        const hits = [
+          { off: 0.0, f0: 72, f1: 32, clickF: 1120, amp: 0.34 },
+          { off: 0.17, f0: 58, f1: 28, clickF: 940, amp: 0.28 },
+          { off: 0.72, f0: 66, f1: 30, clickF: 1040, amp: 0.26 },
+          { off: 0.89, f0: 52, f1: 26, clickF: 880, amp: 0.22 },
+        ];
+        hits.forEach((h) => {
           const osc = this.ctx.createOscillator();
           const g = this.ctx.createGain();
           osc.type = "triangle";
-          osc.frequency.setValueAtTime(idx === 0 ? 64 : 52, now + offset);
-          osc.frequency.exponentialRampToValueAtTime(30, now + offset + 0.09);
-          g.gain.setValueAtTime(0.001, now + offset);
-          g.gain.linearRampToValueAtTime(0.32, now + offset + 0.015);
-          g.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.11);
+          osc.frequency.setValueAtTime(h.f0, now + h.off);
+          osc.frequency.exponentialRampToValueAtTime(h.f1, now + h.off + 0.085);
+          g.gain.setValueAtTime(0.001, now + h.off);
+          g.gain.linearRampToValueAtTime(h.amp, now + h.off + 0.012);
+          g.gain.exponentialRampToValueAtTime(0.001, now + h.off + 0.105);
           osc.connect(g);
           g.connect(this.ambientGain);
-          osc.start(now + offset);
-          osc.stop(now + offset + 0.12);
+          osc.start(now + h.off);
+          osc.stop(now + h.off + 0.115);
+
+          // Metallic wheel-joint tick
+          const click = this.ctx.createOscillator();
+          const cg = this.ctx.createGain();
+          click.type = "square";
+          click.frequency.setValueAtTime(h.clickF, now + h.off);
+          click.frequency.exponentialRampToValueAtTime(240, now + h.off + 0.024);
+          cg.gain.setValueAtTime(0.001, now + h.off);
+          cg.gain.linearRampToValueAtTime(h.amp * 0.16, now + h.off + 0.004);
+          cg.gain.exponentialRampToValueAtTime(0.001, now + h.off + 0.028);
+          click.connect(cg);
+          cg.connect(this.ambientGain);
+          click.start(now + h.off);
+          click.stop(now + h.off + 0.032);
         });
       };
-      this.railTimer = window.setInterval(railPulse, 2400);
+      this.railTimer = window.setInterval(railPulse, 2600);
     }
 
     stopAmbient() {
@@ -216,21 +336,21 @@
         this.railTimer = null;
       }
       if (this.windSource) {
-        try {
-          this.windSource.stop();
-        } catch (_) {}
+        try { this.windSource.stop(); } catch (_) {}
         this.windSource = null;
       }
+      if (this.windLfo) {
+        try { this.windLfo.stop(); } catch (_) {}
+        this.windLfo = null;
+      }
       if (this.ambientGain) {
-        try {
-          this.ambientGain.disconnect();
-        } catch (_) {}
+        try { this.ambientGain.disconnect(); } catch (_) {}
         this.ambientGain = null;
       }
     }
 
     playTypeTick() {
-      if (!this.enabled) return;
+      if (!this.enabled || this.volume <= 0) return;
       const nowMs = performance.now();
       if (nowMs - this.lastTypeAt < 48) return;
       this.lastTypeAt = nowMs;
@@ -243,7 +363,7 @@
       osc.type = "sine";
       osc.frequency.setValueAtTime(520 + Math.random() * 90, t);
       osc.frequency.exponentialRampToValueAtTime(190, t + 0.025);
-      g.gain.setValueAtTime(0.018, t);
+      g.gain.setValueAtTime(0.02 * this.volume, t);
       g.gain.exponentialRampToValueAtTime(0.0005, t + 0.026);
       osc.connect(g);
       g.connect(ctx.destination);
@@ -252,10 +372,11 @@
     }
 
     play(name) {
-      if (!this.enabled) return;
+      if (!this.enabled || this.volume <= 0) return;
       const ctx = this.ensureContext();
       if (!ctx) return;
       const t = ctx.currentTime;
+      const vScale = this.volume;
 
       const tone = (freq, dur, type = "sine", vol = 0.08, delay = 0, slideTo = null) => {
         const osc = ctx.createOscillator();
@@ -266,7 +387,7 @@
           osc.frequency.exponentialRampToValueAtTime(slideTo, t + delay + dur);
         }
         g.gain.setValueAtTime(0.0008, t + delay);
-        g.gain.linearRampToValueAtTime(vol, t + delay + 0.012);
+        g.gain.linearRampToValueAtTime(Math.max(0.001, vol * vScale), t + delay + 0.012);
         g.gain.exponentialRampToValueAtTime(0.0008, t + delay + dur);
         osc.connect(g);
         g.connect(ctx.destination);
@@ -278,9 +399,17 @@
         case "click":
           tone(420, 0.05, "triangle", 0.045, 0, 260);
           break;
+        case "evidence_stamp":
+          // Crisp mahogany forensic stamp thud + brass lock chime
+          tone(138, 0.09, "triangle", 0.13, 0, 52);
+          tone(310, 0.04, "square", 0.035, 0.005, 110);
+          tone(740, 0.24, "sine", 0.055, 0.055);
+          tone(1108.73, 0.3, "triangle", 0.045, 0.11);
+          break;
         case "clue_found":
-          tone(587.33, 0.24, "sine", 0.075, 0);
-          tone(880, 0.36, "triangle", 0.07, 0.09);
+          tone(140, 0.08, "triangle", 0.09, 0, 58);
+          tone(587.33, 0.24, "sine", 0.075, 0.03);
+          tone(880, 0.38, "triangle", 0.07, 0.12);
           break;
         case "wax_seal":
           tone(329.63, 0.38, "sine", 0.06, 0);
@@ -293,8 +422,8 @@
           tone(587.33, 0.48, "triangle", 0.095, 0.09);
           break;
         case "gavel":
-          tone(140, 0.11, "triangle", 0.11, 0, 62);
-          tone(132, 0.13, "triangle", 0.1, 0.16, 58);
+          tone(145, 0.11, "triangle", 0.12, 0, 58);
+          tone(132, 0.14, "triangle", 0.11, 0.16, 54);
           break;
         case "knock":
           tone(125, 0.08, "triangle", 0.09, 0, 75);
@@ -986,9 +1115,11 @@
     btnTitleLoad: document.getElementById("btn-title-load"),
     btnTitleEndings: document.getElementById("btn-title-endings"),
     btnTitleGraph: document.getElementById("btn-title-graph"),
+    btnTitleHelp: document.getElementById("btn-title-help"),
     btnTitleAudio: document.getElementById("btn-title-audio"),
     btnTitleLang: document.getElementById("btn-title-lang"),
     titleEndingsCount: document.getElementById("title-endings-count"),
+    titleEndingBadges: document.getElementById("title-ending-badges"),
     hudAct: document.getElementById("hud-act"),
     hudScene: document.getElementById("hud-scene"),
     hudCredibility: document.getElementById("hud-credibility"),
@@ -997,10 +1128,12 @@
     btnEvidence: document.getElementById("btn-evidence"),
     hudEvidenceLabel: document.getElementById("hud-evidence-label"),
     evidenceCount: document.getElementById("evidence-count"),
+    btnAuto: document.getElementById("btn-auto"),
     btnLog: document.getElementById("btn-log"),
     btnSave: document.getElementById("btn-save"),
     btnEndings: document.getElementById("btn-endings"),
     btnAudio: document.getElementById("btn-audio"),
+    btnHelp: document.getElementById("btn-help"),
     btnLang: document.getElementById("btn-lang"),
     btnHome: document.getElementById("btn-home"),
     sceneBackdrop: document.getElementById("scene-backdrop"),
@@ -1056,7 +1189,23 @@
     saveSlots: document.getElementById("save-slots"),
     endingsModal: document.getElementById("endings-modal"),
     endingsModalTitle: document.getElementById("endings-modal-title"),
+    endingsSecTitle: document.getElementById("endings-sec-title"),
+    achievementsSecTitle: document.getElementById("achievements-sec-title"),
     endingsGrid: document.getElementById("endings-grid"),
+    achievementsGrid: document.getElementById("achievements-grid"),
+    helpModal: document.getElementById("help-modal"),
+    helpModalTitle: document.getElementById("help-modal-title"),
+    helpAudioTitle: document.getElementById("help-audio-title"),
+    helpAudioNote: document.getElementById("help-audio-note"),
+    helpVolLabel: document.getElementById("help-vol-label"),
+    btnHelpMute: document.getElementById("btn-help-mute"),
+    audioVolumeSlider: document.getElementById("audio-volume-slider"),
+    audioVolumeVal: document.getElementById("audio-volume-val"),
+    btnSfxStamp: document.getElementById("btn-sfx-stamp"),
+    btnSfxGavel: document.getElementById("btn-sfx-gavel"),
+    btnSfxChime: document.getElementById("btn-sfx-chime"),
+    helpShortcutsTitle: document.getElementById("help-shortcuts-title"),
+    helpShortcutsGrid: document.getElementById("help-shortcuts-grid"),
   };
 
   let STORY = null;
@@ -1065,6 +1214,8 @@
   let state = null;
   let currentSceneKey = null;
   let typewriterTimer = null;
+  let autoReadTimer = null;
+  let autoReadEnabled = false;
   let fullTextTarget = "";
   let typingActive = false;
   let presentMode = false;
@@ -1186,6 +1337,7 @@
     dom.btnTitleLoad.textContent = uiText("btnTitleLoad");
     dom.titleEndingsLabel.textContent = uiText("btnTitleEndings");
     if (dom.btnTitleGraph) dom.btnTitleGraph.textContent = uiText("btnTitleGraph");
+    if (dom.btnTitleHelp) dom.btnTitleHelp.textContent = uiText("btnTitleHelp");
     dom.btnTitleLang.textContent = uiText("langToggleLabel");
     dom.btnTitleLang.title = uiText("langToggleTitle");
 
@@ -1196,6 +1348,7 @@
     dom.hudCredibility.title = uiText("credTitle");
     dom.hudEvidenceLabel.textContent = uiText("hudEvidence");
     dom.btnEvidence.title = uiText("hudEvidenceTitle");
+    dom.btnAuto.title = uiText("hudAutoTitle");
     dom.btnLog.textContent = uiText("hudLog");
     dom.btnLog.title = uiText("hudLogTitle");
     dom.btnSave.textContent = uiText("hudSave");
@@ -1203,6 +1356,8 @@
     dom.btnEndings.textContent = uiText("hudEndings");
     dom.btnEndings.title = uiText("hudEndingsTitle");
     dom.btnAudio.title = uiText("hudAudioTitle");
+    dom.btnHelp.textContent = uiText("hudHelp");
+    dom.btnHelp.title = uiText("hudHelpTitle");
     dom.btnLang.textContent = uiText("langToggleLabel");
     dom.btnLang.title = uiText("langToggleTitle");
     dom.btnHome.textContent = uiText("hudHome");
@@ -1218,9 +1373,23 @@
     dom.logModal.setAttribute("aria-label", uiText("logModalAria"));
     dom.saveModal.setAttribute("aria-label", uiText("saveModalAria"));
     dom.endingsModal.setAttribute("aria-label", uiText("endingsModalAria"));
+    dom.helpModal.setAttribute("aria-label", uiText("helpModalAria"));
+    if (dom.titleEndingBadges) dom.titleEndingBadges.setAttribute("aria-label", uiText("titleBadgesLabel"));
     document.querySelectorAll(".icon-close").forEach((btn) => {
       btn.setAttribute("aria-label", uiText("closeAria"));
     });
+
+    dom.helpModalTitle.textContent = uiText("helpModalTitle");
+    dom.helpAudioTitle.textContent = uiText("helpAudioTitle");
+    dom.helpAudioNote.textContent = uiText("helpAudioNote");
+    dom.helpVolLabel.textContent = uiText("helpVolLabel");
+    dom.btnSfxStamp.textContent = uiText("helpTestStamp");
+    dom.btnSfxGavel.textContent = uiText("helpTestGavel");
+    dom.btnSfxChime.textContent = uiText("helpTestChime");
+    dom.helpShortcutsTitle.textContent = uiText("helpShortcutsTitle");
+    renderHelpShortcuts();
+    updateAutoReadUI();
+    updateAudioLabels();
 
     dom.clueToastTag.textContent = uiText("clueToastTag");
     dom.testimonyPill.textContent = uiText("testimonyPill");
@@ -1271,11 +1440,13 @@
     if (!dom.logModal.hidden) openLogModal();
     if (!dom.saveModal.hidden) renderSaveSlots();
     if (!dom.endingsModal.hidden) openEndingsModal();
+    if (!dom.helpModal.hidden) openHelpModal();
   }
 
   function toggleLanguage() {
     sound.play("click");
     setLanguage(currentLang === "zh" ? "en" : "zh");
+    unlockAchievement("bilingual_sleuth");
   }
 
   function createFreshState() {
@@ -1300,11 +1471,54 @@
     }
   }
 
+  function getUnlockedAchievements() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.ACHIEVEMENTS);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function unlockAchievement(achId) {
+    if (!ACHIEVEMENT_IDS.includes(achId)) return;
+    const unlocked = getUnlockedAchievements();
+    if (!unlocked.includes(achId)) {
+      unlocked.push(achId);
+      try {
+        localStorage.setItem(STORAGE_KEYS.ACHIEVEMENTS, JSON.stringify(unlocked));
+      } catch (_) {}
+      const info = (uiText("achievements") || {})[achId];
+      if (info && !dom.gameScreen.hidden) {
+        dom.clueToastTag.textContent = uiText("achToastTag");
+        dom.clueToastName.textContent = info.title;
+        dom.clueToast.hidden = false;
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          dom.clueToast.hidden = true;
+          dom.clueToastTag.textContent = uiText("clueToastTag");
+        }, 3200);
+      }
+      updateTitleMeta();
+    }
+  }
+
   function recordEndingUnlocked(endingId) {
     const unlocked = getUnlockedEndings();
     if (!unlocked.includes(endingId)) {
       unlocked.push(endingId);
       localStorage.setItem(STORAGE_KEYS.ENDINGS, JSON.stringify(unlocked));
+    }
+    if (
+      (endingId === "true_ending" || endingId === "hidden_ending") &&
+      state &&
+      state.credibility >= (STORY.meta.maxCredibility || 5)
+    ) {
+      unlockAchievement("flawless_tribunal");
+    }
+    if (unlocked.length >= Object.keys(STORY.endings).length) {
+      unlockAchievement("master_archivist");
     }
     updateTitleMeta();
   }
@@ -1376,6 +1590,7 @@
   function showClueToast(evId) {
     const ev = getEvidence(evId);
     if (!ev) return;
+    dom.clueToastTag.textContent = uiText("clueToastTag");
     dom.clueToastName.textContent = ev.name;
     dom.clueToast.hidden = false;
     dom.btnEvidence.classList.remove("pulse");
@@ -1387,6 +1602,61 @@
     }, 3200);
   }
 
+  function clearAutoReadTimer() {
+    if (autoReadTimer) {
+      clearTimeout(autoReadTimer);
+      autoReadTimer = null;
+    }
+  }
+
+  function anyOverlayOpen() {
+    return (
+      !dom.evidenceDrawer.hidden ||
+      !dom.logModal.hidden ||
+      !dom.saveModal.hidden ||
+      !dom.endingsModal.hidden ||
+      !dom.helpModal.hidden
+    );
+  }
+
+  function scheduleAutoReadIfEligible() {
+    clearAutoReadTimer();
+    if (!autoReadEnabled || !state || !STORY || dom.gameScreen.hidden || anyOverlayOpen()) return;
+    const node = STORY.nodes[state.nodeId];
+    if (!node || node.type !== "dialogue" || !node.next) return;
+    const delayMs = Math.min(4800, Math.max(1500, 1100 + fullTextTarget.length * 36));
+    autoReadTimer = setTimeout(() => {
+      autoReadTimer = null;
+      if (!autoReadEnabled || dom.gameScreen.hidden || anyOverlayOpen() || typingActive) return;
+      const cur = STORY.nodes[state.nodeId];
+      if (cur && cur.type === "dialogue" && cur.next) {
+        sound.play("click");
+        enterNode(cur.next);
+      }
+    }, delayMs);
+  }
+
+  function updateAutoReadUI() {
+    if (!dom.btnAuto) return;
+    dom.btnAuto.classList.toggle("active-auto", autoReadEnabled);
+    dom.btnAuto.textContent = autoReadEnabled ? uiText("hudAutoOn") : uiText("hudAutoOff");
+    if (state && STORY && !dom.gameScreen.hidden && !typingActive) {
+      updateAdvanceCaret();
+    }
+  }
+
+  function toggleAutoRead() {
+    autoReadEnabled = !autoReadEnabled;
+    sound.play("click");
+    updateAutoReadUI();
+    if (autoReadEnabled) {
+      scheduleAutoReadIfEligible();
+    } else {
+      clearAutoReadTimer();
+    }
+    return autoReadEnabled;
+  }
+
   function showDramaticBanner(label) {
     dom.dramaticBanner.textContent = label;
     dom.dramaticBanner.hidden = false;
@@ -1396,6 +1666,7 @@
   }
 
   function renderTypewriter(text, instant = false) {
+    clearAutoReadTimer();
     if (typewriterTimer) {
       clearInterval(typewriterTimer);
       typewriterTimer = null;
@@ -1405,6 +1676,7 @@
       dom.dialogueText.textContent = fullTextTarget;
       typingActive = false;
       updateAdvanceCaret();
+      scheduleAutoReadIfEligible();
       return;
     }
 
@@ -1420,6 +1692,7 @@
         typewriterTimer = null;
         typingActive = false;
         updateAdvanceCaret();
+        scheduleAutoReadIfEligible();
       } else {
         dom.dialogueText.textContent = fullTextTarget.slice(0, idx);
         sound.playTypeTick();
@@ -1434,13 +1707,16 @@
     dom.dialogueText.textContent = fullTextTarget;
     typingActive = false;
     updateAdvanceCaret();
+    scheduleAutoReadIfEligible();
     return true;
   }
 
   function updateAdvanceCaret() {
     const node = STORY.nodes[state.nodeId];
     if (node.type === "dialogue") {
-      dom.advanceCaret.textContent = uiText("advanceDialogue");
+      dom.advanceCaret.textContent = autoReadEnabled
+        ? uiText("advanceDialogueAuto")
+        : uiText("advanceDialogue");
       dom.advanceCaret.hidden = false;
     } else if (node.type === "testimony" && state.testimonyOverlay) {
       dom.advanceCaret.textContent = uiText("advanceOverlay");
@@ -1519,9 +1795,17 @@
 
     if (node.sfx) {
       sound.play(node.sfx);
+    } else if (newlyGained.length > 0) {
+      sound.play("evidence_stamp");
     }
     if (newlyGained.length > 0) {
       showClueToast(newlyGained[newlyGained.length - 1]);
+    }
+    if (state.evidence.length >= Object.keys(STORY.evidence).length) {
+      unlockAchievement("forensic_sweep");
+    }
+    if (state.flags.includes("decoded_kiss_seal")) {
+      unlockAchievement("lamp_decoder");
     }
     if (node.sfx === "objection") {
       showDramaticBanner(uiText("bannerObjection"));
@@ -1730,7 +2014,8 @@
 
     const contra = stmt.contradiction;
     if (contra && contra.acceptedEvidence.includes(evId)) {
-      sound.play("objection");
+      sound.play("evidence_stamp");
+      unlockAchievement("first_contradiction");
       enterNode(contra.successNext);
       return;
     }
@@ -1940,8 +2225,18 @@
   }
 
   function openEndingsModal() {
+    clearAutoReadTimer();
     const unlocked = getUnlockedEndings();
+    const achUnlocked = getUnlockedAchievements();
     const hints = uiText("endingHints") || {};
+    const achDefs = uiText("achievements") || {};
+
+    dom.endingsSecTitle.textContent = fmt(uiText("endingsSecTitle"), {
+      n: unlocked.length,
+    });
+    dom.achievementsSecTitle.textContent = fmt(uiText("achievementsSecTitle"), {
+      n: achUnlocked.length,
+    });
 
     dom.endingsGrid.innerHTML = "";
     Object.keys(STORY.endings).forEach((eid) => {
@@ -1959,7 +2254,39 @@
       `;
       dom.endingsGrid.appendChild(card);
     });
+
+    dom.achievementsGrid.innerHTML = "";
+    ACHIEVEMENT_IDS.forEach((aid) => {
+      const info = achDefs[aid] || { title: aid, desc: "" };
+      const isOpen = achUnlocked.includes(aid);
+      const card = document.createElement("div");
+      card.className = "ach-card" + (isOpen ? " unlocked" : "");
+      card.innerHTML = `
+        <div class="ach-card-status">${isOpen ? "★ " + uiText("endingUnlocked") : "☆ " + uiText("endingLocked")}</div>
+        <h4>${info.title}</h4>
+        <p>${info.desc}</p>
+      `;
+      dom.achievementsGrid.appendChild(card);
+    });
     dom.endingsModal.hidden = false;
+  }
+
+  function renderHelpShortcuts() {
+    if (!dom.helpShortcutsGrid) return;
+    const rows = uiText("helpShortcuts") || [];
+    dom.helpShortcutsGrid.innerHTML = rows
+      .map(
+        ([keys, desc]) =>
+          `<div class="help-row"><span>${desc}</span><kbd>${keys}</kbd></div>`
+      )
+      .join("");
+  }
+
+  function openHelpModal() {
+    clearAutoReadTimer();
+    renderHelpShortcuts();
+    updateAudioLabels();
+    dom.helpModal.hidden = false;
   }
 
   function closeAllOverlays() {
@@ -1967,26 +2294,63 @@
     dom.logModal.hidden = true;
     dom.saveModal.hidden = true;
     dom.endingsModal.hidden = true;
+    dom.helpModal.hidden = true;
+    scheduleAutoReadIfEligible();
   }
 
   // =========================================================================
   // 7. Screen Switching & Boot
   // =========================================================================
   function updateAudioLabels() {
-    const on = sound.enabled;
-    dom.btnTitleAudio.textContent = on ? uiText("btnAudioTitleOn") : uiText("btnAudioTitleOff");
-    dom.btnAudio.textContent = on ? uiText("btnAudioHudOn") : uiText("btnAudioHudOff");
+    const on = sound.enabled && sound.volume > 0;
+    const pct = Math.round(sound.volume * 100);
+    dom.btnTitleAudio.textContent = on
+      ? fmt(uiText("btnAudioTitleOn"), { vol: pct })
+      : uiText("btnAudioTitleOff");
+    dom.btnAudio.textContent = on
+      ? fmt(uiText("btnAudioHudOn"), { vol: pct })
+      : uiText("btnAudioHudOff");
+    if (dom.btnHelpMute) {
+      dom.btnHelpMute.textContent = on ? uiText("helpMuteBtnOn") : uiText("helpMuteBtnOff");
+    }
+    if (dom.audioVolumeSlider) {
+      dom.audioVolumeSlider.value = String(pct);
+    }
+    if (dom.audioVolumeVal) {
+      dom.audioVolumeVal.textContent = `${pct}%`;
+    }
   }
 
   function updateTitleMeta() {
     const unlocked = getUnlockedEndings();
+    const achUnlocked = getUnlockedAchievements();
     const total = STORY ? Object.keys(STORY.endings).length : 4;
     dom.titleEndingsCount.textContent = `${unlocked.length}/${total}`;
     const hasAuto = !!localStorage.getItem(STORAGE_KEYS.AUTO);
     dom.btnContinue.hidden = !hasAuto;
+
+    if (dom.titleEndingBadges && STORY) {
+      const chips = Object.keys(STORY.endings).map((eid) => {
+        const ed = getEnding(eid);
+        const isOpen = unlocked.includes(eid);
+        const cls =
+          "ending-badge-pip" +
+          (isOpen ? " unlocked" : "") +
+          (ed.tier === "hidden" ? " hidden-tier" : "");
+        const titleTip = isOpen ? `${ed.code} · ${ed.title}` : `${ed.code} · ${uiText("endingLocked")}`;
+        return `<span class="${cls}" title="${titleTip}">${isOpen ? "★" : "○"} ${ed.code}${isOpen ? " " + ed.title : ""}</span>`;
+      });
+      chips.push(
+        `<span class="ach-badge-pill">${uiText("titleAchLabel")} ${achUnlocked.length}/${ACHIEVEMENT_IDS.length}</span>`
+      );
+      dom.titleEndingBadges.innerHTML = chips.join("");
+    }
   }
 
   function showTitleScreen() {
+    clearAutoReadTimer();
+    autoReadEnabled = false;
+    updateAutoReadUI();
     closeAllOverlays();
     dom.gameScreen.hidden = true;
     dom.titleScreen.hidden = false;
@@ -2017,6 +2381,7 @@
     });
     dom.btnTitleLoad.addEventListener("click", openSaveModal);
     dom.btnTitleEndings.addEventListener("click", openEndingsModal);
+    dom.btnTitleHelp.addEventListener("click", openHelpModal);
     dom.btnTitleAudio.addEventListener("click", () => {
       sound.toggle();
       updateAudioLabels();
@@ -2024,6 +2389,7 @@
     dom.btnTitleLang.addEventListener("click", toggleLanguage);
 
     dom.btnEvidence.addEventListener("click", () => openEvidenceDrawer(false));
+    dom.btnAuto.addEventListener("click", toggleAutoRead);
     dom.btnLog.addEventListener("click", openLogModal);
     dom.btnSave.addEventListener("click", openSaveModal);
     dom.btnEndings.addEventListener("click", openEndingsModal);
@@ -2031,8 +2397,26 @@
       sound.toggle();
       updateAudioLabels();
     });
+    dom.btnHelp.addEventListener("click", openHelpModal);
     dom.btnLang.addEventListener("click", toggleLanguage);
     dom.btnHome.addEventListener("click", showTitleScreen);
+
+    dom.btnHelpMute.addEventListener("click", () => {
+      sound.toggle();
+      updateAudioLabels();
+    });
+    dom.audioVolumeSlider.addEventListener("input", (e) => {
+      const val = Number(e.target.value) / 100;
+      if (val > 0 && !sound.enabled) {
+        sound.enabled = true;
+        localStorage.setItem(STORAGE_KEYS.AUDIO, "on");
+      }
+      sound.setVolume(val);
+      updateAudioLabels();
+    });
+    dom.btnSfxStamp.addEventListener("click", () => sound.play("evidence_stamp"));
+    dom.btnSfxGavel.addEventListener("click", () => sound.play("gavel"));
+    dom.btnSfxChime.addEventListener("click", () => sound.play("clue_found"));
 
     dom.dialogueBox.addEventListener("click", handleDialogueAdvance);
     dom.btnStmtPrev.addEventListener("click", () => cycleStatement(-1));
@@ -2050,10 +2434,32 @@
 
     document.addEventListener("keydown", (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+
       if (e.key === "Escape") {
         closeAllOverlays();
         return;
       }
+
+      // Global shortcuts available on both Title Screen & In-Game: H (Help) and M (Mute)
+      if (e.key === "h" || e.key === "H" || e.key === "?") {
+        e.preventDefault();
+        if (!dom.helpModal.hidden) {
+          dom.helpModal.hidden = true;
+          scheduleAutoReadIfEligible();
+        } else {
+          closeAllOverlays();
+          openHelpModal();
+        }
+        return;
+      }
+      if (e.key === "m" || e.key === "M") {
+        e.preventDefault();
+        sound.toggle();
+        updateAudioLabels();
+        return;
+      }
+
       if (dom.gameScreen.hidden) return;
 
       // Toggle shortcuts even when that drawer/modal is open
@@ -2061,6 +2467,7 @@
         e.preventDefault();
         if (!dom.evidenceDrawer.hidden) {
           closeEvidenceDrawer();
+          scheduleAutoReadIfEligible();
         } else {
           closeAllOverlays();
           openEvidenceDrawer(false);
@@ -2071,6 +2478,7 @@
         e.preventDefault();
         if (!dom.logModal.hidden) {
           dom.logModal.hidden = true;
+          scheduleAutoReadIfEligible();
         } else {
           closeAllOverlays();
           openLogModal();
@@ -2081,6 +2489,7 @@
         e.preventDefault();
         if (!dom.saveModal.hidden) {
           dom.saveModal.hidden = true;
+          scheduleAutoReadIfEligible();
         } else {
           closeAllOverlays();
           openSaveModal();
@@ -2088,14 +2497,12 @@
         return;
       }
 
-      const anyModal =
-        !dom.evidenceDrawer.hidden ||
-        !dom.logModal.hidden ||
-        !dom.saveModal.hidden ||
-        !dom.endingsModal.hidden;
-      if (anyModal) return;
+      if (anyOverlayOpen()) return;
 
-      if (e.key === " " || e.key === "Enter") {
+      if (e.key === "a" || e.key === "A") {
+        e.preventDefault();
+        toggleAutoRead();
+      } else if (e.key === " " || e.key === "Enter") {
         const activeTag = document.activeElement?.tagName;
         if (activeTag === "BUTTON") return;
         e.preventDefault();
@@ -2164,6 +2571,15 @@
       getStoryMeta: () => STORY.meta,
       getState: () => state,
       getLang: () => currentLang,
+      getAchievements: getUnlockedAchievements,
+      getEndings: getUnlockedEndings,
+      getAudioState: () => ({ enabled: sound.enabled, volume: sound.volume }),
+      setVolume: (v) => {
+        sound.setVolume(v);
+        updateAudioLabels();
+      },
+      toggleAutoRead,
+      openHelpModal,
       setLanguage,
       startNewGame,
       enterNode,
