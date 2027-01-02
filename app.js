@@ -112,6 +112,21 @@
     btnSaveSlot: "保存",
     btnLoadSlot: "读取",
     btnDelSlot: "清除",
+    btnRecoverSlot: "安全修复",
+    btnPurgeSlot: "清除损坏槽",
+    saveIntegrityOk: "✓ 校验完整 · FNV1a-64 #{hash}",
+    saveIntegrityLegacy: "旧版存档（重新保存可写入校验）",
+    saveIntegrityCorrupt: "⚠ 校验失败 · 存档损坏",
+    saveCorruptDetail: "该本地存档未通过完整性校验（{reason}）。可点击「安全修复」抢救有效进度，或清除损坏槽。",
+    saveUnrecoverableDetail: "存档 JSON 结构已损坏（{reason}），请清除该槽位以恢复正常存档。",
+    crossLinkTitle: "证物关联检视器（无剧透）",
+    crossLinkOrigin: "获取出处",
+    crossLinkTribunals: "关联法庭质询场次",
+    crossLinkBranches: "关联调查与剧情节点",
+    crossLinkContextOnly: "法医与叙事背景证物（请结合其他物证交叉比对）。",
+    crossLinkCount: "关联 {n} 处",
+    crossLinkNoDirect: "背景佐证",
+    crossLinkBranchLabel: "{act} · {scene}",
     endingsTitle: "结局与成就陈列室",
     endingsSecTitle: "案卷结局 ({n}/4)",
     achievementsSecTitle: "侦探成就 ({n}/6)",
@@ -1544,18 +1559,134 @@
     if (state.history.length > 90) state.history.shift();
   }
 
-  function autoSave() {
-    if (!state || !STORY) return;
-    const node = STORY.nodes[state.nodeId];
+  // Deterministic 64-bit dual FNV-1a integrity checksum (100% offline, works on file://)
+  function fnv1a32(str, seed) {
+    let h = seed >>> 0;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    return h.toString(16).padStart(8, "0");
+  }
+
+  function canonicalStateString(st) {
+    const clean = {
+      nodeId: String(st?.nodeId || ""),
+      evidence: Array.isArray(st?.evidence) ? st.evidence.map(String) : [],
+      flags: Array.isArray(st?.flags) ? st.flags.map(String) : [],
+      credibility: Number(st?.credibility ?? 0),
+      testimonyIndex: Number(st?.testimonyIndex ?? 0),
+      historyCount: Array.isArray(st?.history) ? st.history.length : 0,
+    };
+    return JSON.stringify(clean);
+  }
+
+  function computeSaveChecksum(st) {
+    const body = canonicalStateString(st);
+    const hi = fnv1a32(body, 0x811c9dc5);
+    const lo = fnv1a32(`ztwe:${body}:v13`, 0x050c5d1f);
+    return `fnv1a64:${hi}${lo}`;
+  }
+
+  function buildSignedSnapshot(st) {
+    const copy = JSON.parse(JSON.stringify(st));
+    copy.testimonyOverlay = null;
+    const node = STORY.nodes[copy.nodeId] || STORY.nodes[STORY.meta.startNode];
     const scene = getScene(node.scene);
-    const payload = {
+    return {
+      schemaVersion: 2,
       savedAt: new Date().toLocaleString(isEn() ? "en-US" : "zh-CN", { hour12: false }),
       sceneId: node.scene,
       actLabel: scene ? scene.actLabel : "",
       sceneName: scene ? scene.name : "",
-      evidenceCount: state.evidence.length,
-      state,
+      evidenceCount: copy.evidence.length,
+      checksum: computeSaveChecksum(copy),
+      state: copy,
     };
+  }
+
+  function inspectSaveSlot(storageKey) {
+    let raw = null;
+    try {
+      raw = localStorage.getItem(storageKey);
+    } catch (_) {
+      return { status: "empty", payload: null, reason: "" };
+    }
+    if (!raw) return { status: "empty", payload: null, reason: "" };
+
+    let parsed = null;
+    try {
+      parsed = JSON.parse(raw);
+    } catch (_) {
+      return { status: "corrupt", recoverable: false, payload: null, reason: "JSON_SYNTAX" };
+    }
+    if (!parsed || typeof parsed !== "object" || !parsed.state || typeof parsed.state !== "object") {
+      return { status: "corrupt", recoverable: false, payload: null, reason: "MISSING_STATE" };
+    }
+
+    const st = parsed.state;
+    const validNode = typeof st.nodeId === "string" && !!STORY.nodes[st.nodeId];
+    const validArrays = Array.isArray(st.evidence) && Array.isArray(st.flags);
+    if (!validNode || !validArrays) {
+      return {
+        status: "corrupt",
+        recoverable: true,
+        payload: parsed,
+        reason: !validNode ? "UNKNOWN_NODE" : "INVALID_FIELDS",
+      };
+    }
+
+    if (typeof parsed.checksum === "string" && parsed.checksum.startsWith("fnv1a64:")) {
+      const expected = computeSaveChecksum(st);
+      if (parsed.checksum !== expected) {
+        return {
+          status: "corrupt",
+          recoverable: true,
+          payload: parsed,
+          reason: "CHECKSUM_MISMATCH",
+        };
+      }
+      return {
+        status: "ok",
+        payload: parsed,
+        shortHash: parsed.checksum.slice("fnv1a64:".length, "fnv1a64:".length + 8),
+      };
+    }
+    return { status: "legacy", payload: parsed, shortHash: "" };
+  }
+
+  function recoverSaveSlot(storageKey) {
+    const info = inspectSaveSlot(storageKey);
+    if (!info.payload || !info.payload.state) return false;
+    const rawSt = info.payload.state;
+    const maxCred = STORY.meta.maxCredibility || 5;
+    const sanitized = {
+      nodeId: STORY.nodes[rawSt.nodeId] ? rawSt.nodeId : STORY.meta.startNode,
+      evidence: Array.isArray(rawSt.evidence)
+        ? [...new Set(rawSt.evidence.filter((id) => !!STORY.evidence[id]))]
+        : [],
+      flags: Array.isArray(rawSt.flags)
+        ? [...new Set(rawSt.flags.filter((f) => typeof f === "string"))]
+        : [],
+      credibility: Number.isFinite(Number(rawSt.credibility))
+        ? Math.max(1, Math.min(maxCred, Math.round(Number(rawSt.credibility))))
+        : maxCred,
+      testimonyIndex: 0,
+      testimonyOverlay: null,
+      history: Array.isArray(rawSt.history) ? rawSt.history.slice(-90) : [],
+    };
+    const repaired = buildSignedSnapshot(sanitized);
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(repaired));
+    } catch (_) {}
+    sound.play("evidence_stamp");
+    loadSnapshot(repaired);
+    return true;
+  }
+
+  function autoSave() {
+    if (!state || !STORY) return;
+    const payload = buildSignedSnapshot(state);
     try {
       localStorage.setItem(STORAGE_KEYS.AUTO, JSON.stringify(payload));
     } catch (_) {}
@@ -1563,18 +1694,9 @@
 
   function saveToSlot(slotNum) {
     if (!state || !STORY) return;
-    const node = STORY.nodes[state.nodeId];
-    const scene = getScene(node.scene);
-    const payload = {
-      savedAt: new Date().toLocaleString(isEn() ? "en-US" : "zh-CN", { hour12: false }),
-      sceneId: node.scene,
-      actLabel: scene ? scene.actLabel : "",
-      sceneName: scene ? scene.name : "",
-      evidenceCount: state.evidence.length,
-      state: JSON.parse(JSON.stringify(state)),
-    };
+    const payload = buildSignedSnapshot(state);
     localStorage.setItem(STORAGE_KEYS.SLOT_PREFIX + slotNum, JSON.stringify(payload));
-    sound.play("click");
+    sound.play("evidence_stamp");
     renderSaveSlots();
   }
 
@@ -2076,6 +2198,64 @@
     dom.evidenceDrawer.hidden = true;
   }
 
+  function getEvidenceCrossLinks(evId) {
+    const originScenes = [];
+    const tribunals = [];
+    const branchGates = [];
+    const seenTrib = new Set();
+    const seenGate = new Set();
+
+    Object.values(STORY.nodes).forEach((node) => {
+      if ((node.gainEvidence || []).includes(evId)) {
+        const sc = getScene(node.scene);
+        const shortAct = (sc.actLabel || "").split("·")[0].trim();
+        const label = fmt(uiText("crossLinkBranchLabel"), {
+          act: shortAct || sc.actLabel,
+          scene: sc.name,
+        });
+        if (!originScenes.includes(label)) originScenes.push(label);
+      }
+      if (node.type === "testimony" && !seenTrib.has(node.id)) {
+        const matched = (node.statements || []).some(
+          (st) =>
+            st.contradiction &&
+            Array.isArray(st.contradiction.acceptedEvidence) &&
+            st.contradiction.acceptedEvidence.includes(evId)
+        );
+        if (matched) {
+          seenTrib.add(node.id);
+          const tv = getTestimonyView(node);
+          tribunals.push({ id: node.id, title: tv.title });
+        }
+      } else if (node.type === "choice") {
+        const gatesClue = (node.choices || []).some(
+          (ch) => Array.isArray(ch.requiresEvidence) && ch.requiresEvidence.includes(evId)
+        );
+        if (gatesClue) {
+          const sc = getScene(node.scene);
+          const shortAct = (sc.actLabel || "").split("·")[0].trim();
+          const key = `${node.scene}:${shortAct}`;
+          if (!seenGate.has(key)) {
+            seenGate.add(key);
+            branchGates.push({
+              label: fmt(uiText("crossLinkBranchLabel"), {
+                act: shortAct || sc.actLabel,
+                scene: sc.name,
+              }),
+            });
+          }
+        }
+      }
+    });
+
+    return {
+      originScenes,
+      tribunals,
+      branchGates,
+      totalLinks: tribunals.length + branchGates.length,
+    };
+  }
+
   function renderEvidenceList() {
     dom.evidenceList.innerHTML = "";
     if (!state.evidence.length) {
@@ -2085,6 +2265,11 @@
     state.evidence.forEach((evId) => {
       const ev = getEvidence(evId);
       if (!ev) return;
+      const links = getEvidenceCrossLinks(evId);
+      const linkBadge =
+        links.totalLinks > 0
+          ? fmt(uiText("crossLinkCount"), { n: links.totalLinks })
+          : uiText("crossLinkNoDirect");
       const btn = document.createElement("button");
       btn.className = "evidence-item" + (selectedEvidenceId === evId ? " selected" : "");
       btn.innerHTML = `
@@ -2092,6 +2277,7 @@
         <span>
           <span class="evidence-item-name">${ev.name}</span>
           <span class="evidence-item-cat">${ev.category} · ${ev.location}</span>
+          <span class="evidence-item-links">${linkBadge}</span>
         </span>
       `;
       btn.addEventListener("click", () => {
@@ -2110,6 +2296,30 @@
       return;
     }
     const ev = getEvidence(selectedEvidenceId);
+    const links = getEvidenceCrossLinks(selectedEvidenceId);
+    const originHtml = links.originScenes.length
+      ? `<div>
+           <div class="crosslink-group-label">${uiText("crossLinkOrigin")}</div>
+           <div class="crosslink-pills">${links.originScenes.map((o) => `<span class="crosslink-pill crosslink-pill-origin">${o}</span>`).join("")}</div>
+         </div>`
+      : "";
+    const tribHtml = links.tribunals.length
+      ? `<div>
+           <div class="crosslink-group-label">${uiText("crossLinkTribunals")}</div>
+           <div class="crosslink-pills">${links.tribunals.map((tr) => `<span class="crosslink-pill">${tr.title}</span>`).join("")}</div>
+         </div>`
+      : "";
+    const branchHtml = links.branchGates.length
+      ? `<div>
+           <div class="crosslink-group-label">${uiText("crossLinkBranches")}</div>
+           <div class="crosslink-pills">${links.branchGates.map((b) => `<span class="crosslink-pill crosslink-pill-branch">${b.label}</span>`).join("")}</div>
+         </div>`
+      : "";
+    const fallbackNote =
+      !links.tribunals.length && !links.branchGates.length
+        ? `<p class="crosslink-note">${uiText("crossLinkContextOnly")}</p>`
+        : "";
+
     dom.evidenceDetail.innerHTML = `
       <div class="detail-card-head">
         <div class="detail-icon-lg">${renderEvidenceIcon(ev.icon)}</div>
@@ -2120,6 +2330,13 @@
       </div>
       <div class="detail-summary">${ev.summary}</div>
       <p class="detail-body">${ev.detail}</p>
+      <div class="crosslink-box" id="evidence-crosslinks">
+        <div class="crosslink-head">${uiText("crossLinkTitle")}</div>
+        ${originHtml}
+        ${tribHtml}
+        ${branchHtml}
+        ${fallbackNote}
+      </div>
       ${
         presentMode
           ? `<div class="detail-present-wrap">
@@ -2168,59 +2385,93 @@
     dom.saveSlots.innerHTML = "";
     const inGame = !dom.gameScreen.hidden && !!state;
 
-    // Auto-save card
-    let autoData = null;
-    try {
-      autoData = JSON.parse(localStorage.getItem(STORAGE_KEYS.AUTO) || "null");
-    } catch (_) {}
-
-    const autoCard = document.createElement("div");
-    autoCard.className = "slot-card";
-    autoCard.innerHTML = `
-      <div class="slot-info">
-        <strong>${uiText("autoSaveLabel")}</strong>
-        <span>${autoData ? formatSlotSummary(autoData) : uiText("autoSaveEmpty")}</span>
-      </div>
-      <div class="slot-actions">
-        ${autoData ? `<button class="btn btn-secondary" data-load-auto="1">${uiText("btnLoadSlot")}</button>` : ""}
-      </div>
-    `;
-    const loadAutoBtn = autoCard.querySelector("[data-load-auto]");
-    if (loadAutoBtn) loadAutoBtn.addEventListener("click", () => loadSnapshot(autoData));
-    dom.saveSlots.appendChild(autoCard);
-
-    // 3 manual slots
-    for (let i = 1; i <= 3; i++) {
-      let data = null;
-      try {
-        data = JSON.parse(localStorage.getItem(STORAGE_KEYS.SLOT_PREFIX + i) || "null");
-      } catch (_) {}
-
+    const buildSlotCard = (title, storageKey, isManual, slotNum = null) => {
+      const info = inspectSaveSlot(storageKey);
       const card = document.createElement("div");
-      card.className = "slot-card";
+      card.className = "slot-card" + (info.status === "corrupt" ? " corrupt" : "");
+      card.dataset.slotStatus = info.status;
+
+      let badgeHtml = "";
+      let summaryText = isManual ? uiText("manualSlotEmpty") : uiText("autoSaveEmpty");
+
+      if (info.status === "ok") {
+        badgeHtml = `<span class="slot-integrity ok">${fmt(uiText("saveIntegrityOk"), { hash: info.shortHash })}</span>`;
+        summaryText = formatSlotSummary(info.payload);
+      } else if (info.status === "legacy") {
+        badgeHtml = `<span class="slot-integrity legacy">${uiText("saveIntegrityLegacy")}</span>`;
+        summaryText = formatSlotSummary(info.payload);
+      } else if (info.status === "corrupt") {
+        badgeHtml = `<span class="slot-integrity corrupt">${uiText("saveIntegrityCorrupt")}</span>`;
+        summaryText = fmt(
+          info.recoverable ? uiText("saveCorruptDetail") : uiText("saveUnrecoverableDetail"),
+          { reason: info.reason }
+        );
+      }
+
+      const actions = [];
+      if (isManual && inGame) {
+        actions.push(`<button class="btn btn-primary" data-save-slot="${slotNum}">${uiText("btnSaveSlot")}</button>`);
+      }
+      if (info.status === "ok" || info.status === "legacy") {
+        actions.push(`<button class="btn btn-secondary" data-load-key="${storageKey}">${uiText("btnLoadSlot")}</button>`);
+      }
+      if (info.status === "corrupt" && info.recoverable) {
+        actions.push(`<button class="btn btn-secondary" data-recover-key="${storageKey}">${uiText("btnRecoverSlot")}</button>`);
+      }
+      if (info.status === "corrupt") {
+        actions.push(`<button class="btn btn-crimson" data-purge-key="${storageKey}">${uiText("btnPurgeSlot")}</button>`);
+      } else if (isManual && info.status !== "empty") {
+        actions.push(`<button class="btn btn-ghost" data-del-key="${storageKey}">${uiText("btnDelSlot")}</button>`);
+      }
+
       card.innerHTML = `
         <div class="slot-info">
-          <strong>${fmt(uiText("manualSlotLabel"), { n: i })}</strong>
-          <span>${data ? formatSlotSummary(data) : uiText("manualSlotEmpty")}</span>
+          <div class="slot-title-row">
+            <strong>${title}</strong>
+            ${badgeHtml}
+          </div>
+          <span>${summaryText}</span>
         </div>
-        <div class="slot-actions">
-          ${inGame ? `<button class="btn btn-primary" data-save-slot="${i}">${uiText("btnSaveSlot")}</button>` : ""}
-          ${data ? `<button class="btn btn-secondary" data-load-slot="${i}">${uiText("btnLoadSlot")}</button>` : ""}
-          ${data ? `<button class="btn btn-ghost" data-del-slot="${i}">${uiText("btnDelSlot")}</button>` : ""}
-        </div>
+        <div class="slot-actions">${actions.join("")}</div>
       `;
+
       const sBtn = card.querySelector("[data-save-slot]");
-      const lBtn = card.querySelector("[data-load-slot]");
-      const dBtn = card.querySelector("[data-del-slot]");
-      if (sBtn) sBtn.addEventListener("click", () => saveToSlot(i));
-      if (lBtn) lBtn.addEventListener("click", () => loadSnapshot(data));
-      if (dBtn) {
-        dBtn.addEventListener("click", () => {
-          localStorage.removeItem(STORAGE_KEYS.SLOT_PREFIX + i);
+      const lBtn = card.querySelector("[data-load-key]");
+      const rBtn = card.querySelector("[data-recover-key]");
+      const pBtn = card.querySelector("[data-purge-key]");
+      const dBtn = card.querySelector("[data-del-key]");
+
+      if (sBtn) sBtn.addEventListener("click", () => saveToSlot(slotNum));
+      if (lBtn) lBtn.addEventListener("click", () => loadSnapshot(info.payload));
+      if (rBtn) rBtn.addEventListener("click", () => recoverSaveSlot(storageKey));
+      if (pBtn) {
+        pBtn.addEventListener("click", () => {
+          localStorage.removeItem(storageKey);
+          sound.play("click");
+          updateTitleMeta();
           renderSaveSlots();
         });
       }
-      dom.saveSlots.appendChild(card);
+      if (dBtn) {
+        dBtn.addEventListener("click", () => {
+          localStorage.removeItem(storageKey);
+          sound.play("click");
+          renderSaveSlots();
+        });
+      }
+      return card;
+    };
+
+    dom.saveSlots.appendChild(buildSlotCard(uiText("autoSaveLabel"), STORAGE_KEYS.AUTO, false));
+    for (let i = 1; i <= 3; i++) {
+      dom.saveSlots.appendChild(
+        buildSlotCard(
+          fmt(uiText("manualSlotLabel"), { n: i }),
+          STORAGE_KEYS.SLOT_PREFIX + i,
+          true,
+          i
+        )
+      );
     }
   }
 
@@ -2326,8 +2577,8 @@
     const achUnlocked = getUnlockedAchievements();
     const total = STORY ? Object.keys(STORY.endings).length : 4;
     dom.titleEndingsCount.textContent = `${unlocked.length}/${total}`;
-    const hasAuto = !!localStorage.getItem(STORAGE_KEYS.AUTO);
-    dom.btnContinue.hidden = !hasAuto;
+    const autoInfo = STORY ? inspectSaveSlot(STORAGE_KEYS.AUTO) : { status: "empty" };
+    dom.btnContinue.hidden = !(autoInfo.status === "ok" || autoInfo.status === "legacy");
 
     if (dom.titleEndingBadges && STORY) {
       const chips = Object.keys(STORY.endings).map((eid) => {
@@ -2374,10 +2625,12 @@
   function bindEvents() {
     dom.btnNewGame.addEventListener("click", startNewGame);
     dom.btnContinue.addEventListener("click", () => {
-      try {
-        const autoData = JSON.parse(localStorage.getItem(STORAGE_KEYS.AUTO) || "null");
-        if (autoData) loadSnapshot(autoData);
-      } catch (_) {}
+      const autoInfo = inspectSaveSlot(STORAGE_KEYS.AUTO);
+      if ((autoInfo.status === "ok" || autoInfo.status === "legacy") && autoInfo.payload) {
+        loadSnapshot(autoInfo.payload);
+      } else {
+        openSaveModal();
+      }
     });
     dom.btnTitleLoad.addEventListener("click", openSaveModal);
     dom.btnTitleEndings.addEventListener("click", openEndingsModal);
@@ -2580,6 +2833,9 @@
       },
       toggleAutoRead,
       openHelpModal,
+      inspectSaveSlot,
+      recoverSaveSlot,
+      getEvidenceCrossLinks,
       setLanguage,
       startNewGame,
       enterNode,
